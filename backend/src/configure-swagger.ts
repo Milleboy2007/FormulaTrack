@@ -8,10 +8,10 @@
           "API REST pour l'application de FormulaTrack.",
         )
         .setVersion('1.0.0')
-        .addTag('Pilot', 'Gestion des pilot')
-        .addTag('Race', 'Gestion des course')
+        .addTag('Pilot', 'Gestion des pilotes')
+        .addTag('Race', 'Gestion des courses')
         .addTag('Track', 'Gestion des circuits')
-        .addTag('User', 'Gestion des utilisateur')
+        .addTag('User', 'Gestion des utilisateurs')
         .build();
 
       const documentFactory = () =>

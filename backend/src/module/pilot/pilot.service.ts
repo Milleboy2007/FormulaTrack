@@ -1,26 +1,42 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 import { CreatePilotDto } from './dto/create-pilot.dto.js';
 import { UpdatePilotDto } from './dto/update-pilot.dto.js';
+import { Pilot } from './schemas/pilot.entity.js';
 
 @Injectable()
 export class PilotService {
-  create(createPilotDto: CreatePilotDto) {
-    return 'This action adds a new pilot';
+  constructor(
+    @InjectModel(Pilot.name) private readonly pilotModel: Model<Pilot>
+  ){}
+  async create(createPilotDto: CreatePilotDto) {
+    return await this.pilotModel.create(createPilotDto);
   }
 
-  findAll() {
-    return `This action returns all pilot`;
+  async findAll() {
+    return await this.pilotModel.find().exec();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} pilot`;
+  async findOne(id: number) {
+    const pilot = await this.pilotModel.findById(id).exec();
+
+    if(!pilot) throw new NotFoundException('Le pilote est introuvable');
+    
+    return pilot;
   }
 
-  update(id: number, updatePilotDto: UpdatePilotDto) {
-    return `This action updates a #${id} pilot`;
+  async update(id: number, updatePilotDto: UpdatePilotDto) {
+    const pilot = await this.findOne(id);
+
+    Object.assign(pilot, updatePilotDto);
+
+    return await pilot.save();
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} pilot`;
+  async remove(id: number) {
+    const pilot = await this.findOne(id);
+    
+    return this.pilotModel.deleteOne(pilot); 
   }
 }
