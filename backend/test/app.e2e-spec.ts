@@ -14,7 +14,7 @@ describe('Versionnement de l’API (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    configureApp(app); // mêmes préfixe et versionnement que main.ts
+    configureApp(app);
     await app.init();
   });
 
