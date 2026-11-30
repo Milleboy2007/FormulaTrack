@@ -3,7 +3,7 @@ import { RaceService } from './race.service.js';
 import { CreateRaceDto } from './dto/create-race.dto.js';
 import { UpdateRaceDto } from './dto/update-race.dto.js';
 
-@Controller('race')
+@Controller({ path: 'courses', version: '1' })
 export class RaceController {
   constructor(private readonly raceService: RaceService) {}
 
