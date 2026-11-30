@@ -3,7 +3,7 @@ import { TrackService } from './track.service.js';
 import { CreateTrackDto } from './dto/create-track.dto.js';
 import { UpdateTrackDto } from './dto/update-track.dto.js';
 
-@Controller('track')
+@Controller({ path: 'circuits', version: '1' })
 export class TrackController {
   constructor(private readonly trackService: TrackService) {}
 

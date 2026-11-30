@@ -3,7 +3,7 @@ import { PilotService } from './pilot.service.js';
 import { CreatePilotDto } from './dto/create-pilot.dto.js';
 import { UpdatePilotDto } from './dto/update-pilot.dto.js';
 
-@Controller('pilot')
+@Controller({ path: 'pilotes', version: '1' })
 export class PilotController {
   constructor(private readonly pilotService: PilotService) {}
 
