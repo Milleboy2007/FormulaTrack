@@ -1,1 +1,3 @@
-export class CreatePilotDto {}
+export class CreatePilotDto {
+    
+}
