@@ -5,9 +5,10 @@ import { PilotModule } from './module/pilot/pilot.module.js';
 import { UserModule } from './module/user/user.module.js';
 import { TrackModule } from './module/track/track.module.js';
 import { RaceModule } from './module/race/race.module.js';
+import { AuthModule } from './module/auth/auth.module.js';
 
 @Module({
-  imports: [PilotModule, UserModule, TrackModule, RaceModule],
+  imports: [PilotModule, UserModule, TrackModule, RaceModule, AuthModule],
   controllers: [AppController],
   providers: [AppService],
 })
