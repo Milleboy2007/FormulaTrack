@@ -3,19 +3,19 @@ import { Document } from 'mongoose';
 
 @Schema({ _id: false })
 export class Corner {
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   cornerNumber: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   xCoord: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   yCoord: number;
 
-  @Prop({ required: true }) // en décimètre, distance du point de départ du circuit comparé au corner
+  @Prop({ type: Number, required: true }) // en décimètre, distance du point de départ du circuit comparé au corner
   distanceFromStart: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   angle: number;
 
   @Prop({ type: String, enum: ['Left', 'Right'] })
@@ -35,7 +35,7 @@ export const OutlineSchema = SchemaFactory.createForClass(Outline);
 
 @Schema({ _id: false })
 export class Layout {
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   year: number;
 
   @Prop({ type: OutlineSchema, default: () => ({}) }) // forme/tracé du circuit, pris d'une voiture qui parcourt le circuit frl
@@ -44,23 +44,23 @@ export class Layout {
   @Prop({ type: [CornerSchema], default: [] })
   corners: Corner[];
 
-  @Prop()
+  @Prop({type: String})
   infoUrl?: string;
 }
 export const LayoutSchema = SchemaFactory.createForClass(Layout);
 
 @Schema({ timestamps: true })
 export class Circuit extends Document {
-  @Prop({ required: true, unique: true })
+  @Prop({ type: Number, required: true, unique: true })
   circuitKey: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   shortName: string;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   location: string;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   countryName: string;
 
   @Prop({
@@ -70,7 +70,7 @@ export class Circuit extends Document {
   })
   circuitType: string;
 
-  @Prop() // au cas où l'url est missing
+  @Prop({type: String}) // au cas où l'url est missing
   pictureUrl?: string;
 
   @Prop({ type: [LayoutSchema], default: [] }) // layouts du circuit durant les années

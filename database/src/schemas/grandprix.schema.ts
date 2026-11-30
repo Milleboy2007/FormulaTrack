@@ -3,31 +3,31 @@ import { Document } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class GrandPrix extends Document {
-  @Prop({ required: true, unique: true })
+  @Prop({ type: Number, required: true, unique: true })
   meetingKey: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   year: number;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   name: string;
 
-  @Prop()
+  @Prop({ type: String })
   officialName?: string;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   circuitKey: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Date, required: true })
   dateStart: Date;
 
-  @Prop({ required: true })
+  @Prop({ type: Date, required: true })
   dateEnd: Date;
 
-  @Prop({ required: true }) // offset de l'heure du circuit (GMT), pour afficher les horaires en heure locale du circuit, so genre GP de mtl va show le starting time de mtl, pas celui du uk par exemple
+  @Prop({ type: Number, required: true }) // offset de l'heure du circuit (GMT), pour afficher les horaires en heure locale du circuit, so genre GP de mtl va show le starting time de mtl, pas celui du uk par exemple
   gmtOffset: number;
 
-  @Prop({ default: false })
+  @Prop({ type: Boolean, default: false })
   isCanceled: boolean;
 }
 
