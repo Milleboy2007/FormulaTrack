@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { User } from './entities/user.schema.js';
@@ -16,7 +16,7 @@ export class UserService {
   async create(createUserDto: CreateUserDto) {
     const newUser:Partial<User> = {
       id: randomUUID(),
-      ...CreateUserDto
+      ...createUserDto
     }
 
     try{
@@ -27,23 +27,48 @@ export class UserService {
     }
   }
 
-  findAll() {
-    return `This action returns all user`;
+  async findAll() {
+    const allUser = await this.userModel.find();
+
+    if (allUser.length == 0) throw new NotFoundException("Aucun utilisateur trouver");
+
+    return allUser;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
+  async findOne(id: string): Promise<User> {
+    const user = await this.userModel.findById({id: id}).exec();
+
+    if(!user) throw new NotFoundException(`Utilisateur non trouver pour l'id ${id}`);
+
+    return user;
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+  async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
+    try{
+      const updateUser = await this.userModel.findOneAndUpdate(
+        {id: id},
+        { $set: updateUserDto},
+        { returnDocument: 'after'}
+      ).exec()
+
+      if(!updateUser) throw new NotFoundException(`Aucun user trouver pour l'id ${id}`);
+
+      return updateUser;
+    }catch(e){
+      if((e as any).code === 11000) throw new ConflictException('');
+      throw e;
+    }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  remove(id: string) {
+    return this.userModel.deleteOne({id: id}).exec();
   }
 
-  findByEmail(email: string): User{
-    return new User()
+  async findByEmail(email: string): Promise<User>{
+    const userFound = await this.userModel.findOne({email: email});
+
+    if(!userFound) throw new NotFoundException(`Aucun user trouver avec l'addresse mail ${email}`);
+
+    return userFound;
   }
 }
