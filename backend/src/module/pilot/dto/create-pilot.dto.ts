@@ -1,5 +1,5 @@
 import { IsEmpty, IsNotEmpty, IsString, IsUrl } from "class-validator";
-import { DriverSeason } from "../schemas/driver-season.entity.js";
+import { DriverSeason } from "../schemas/driver-season.schema.js";
 
 export class CreatePilotDto {
 

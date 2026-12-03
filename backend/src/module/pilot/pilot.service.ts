@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreatePilotDto } from './dto/create-pilot.dto.js';
 import { UpdatePilotDto } from './dto/update-pilot.dto.js';
-import { Pilot } from './schemas/pilot.entity.js';
+import { Pilot } from './schemas/pilot.schema.js';
 
 @Injectable()
 export class PilotService {
