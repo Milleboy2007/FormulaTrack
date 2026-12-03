@@ -45,13 +45,13 @@ export const LocationSamplesSchema = SchemaFactory.createForClass(LocationSample
 
 @Schema({ timestamps: true })
 export class LapTelemetry extends Document {
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   sessionKey: number;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   driverKey: string;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   lapNumber: number;
   
   // les deux blocs (car et location) viennent d'appels API séparés avec des horodatages différents :

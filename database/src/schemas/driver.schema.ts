@@ -4,38 +4,38 @@ import { Document } from 'mongoose';
 // infos de saison d'un pilote (numéro, team, couleur de l'équipe)
 @Schema({ _id: false })
 export class DriverSeason {
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   year: number;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   teamName: string;
 
-  @Prop() // hex sans #
+  @Prop({ type: String }) // hex sans #
   teamColour?: string;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   number: number;
 }
 export const DriverSeasonSchema = SchemaFactory.createForClass(DriverSeason);
 
 @Schema({ timestamps: true })
 export class Driver extends Document {
-  @Prop({ required: true, unique: true }) // key faite avec nom du driver, permet de checker les duplicates avant de pull de l'api
+  @Prop({ type: String, required: true, unique: true }) // key faite avec nom du driver, permet de checker les duplicates avant de pull de l'api
   driverKey: string;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   fullName: string;
 
-  @Prop({ required: false }) //au cas où y a juste le fullName
+  @Prop({ type: String, required: false }) // au cas où y a juste le fullName
   firstName?: string;
 
-  @Prop({ required: false }) //au cas où y a juste le fullName
+  @Prop({ type: String, required: false }) // au cas où y a juste le fullName
   lastName?: string;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   acronym: string;
 
-  @Prop() // au cas où l'url est vide/missing
+  @Prop({ type: String }) // au cas où l'url est vide/missing
   pictureUrl?: string;
 
   @Prop({ type: [DriverSeasonSchema], default: [] })

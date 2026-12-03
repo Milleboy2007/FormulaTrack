@@ -3,10 +3,10 @@ import { Document } from 'mongoose';
 
 @Schema({ _id: false })
 export class WeatherSummary {
-  @Prop() // température de l'extérieur
+  @Prop({ type: Number }) // température de l'extérieur
   airTempAvg?: number;
 
-  @Prop() // température de la piste/du sol
+  @Prop({ type: Number }) // température de la piste/du sol
   trackTempAvg?: number;
 
   @Prop({ type: String, enum: ['Dry', 'Wet', 'Mixed'] })
@@ -16,19 +16,19 @@ export const WeatherSummarySchema = SchemaFactory.createForClass(WeatherSummary)
 
 @Schema({ timestamps: true })
 export class Session extends Document {
-  @Prop({ required: true, unique: true })
+  @Prop({ type: Number, required: true, unique: true })
   sessionKey: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   meetingKey: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   circuitKey: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   year: number;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   name: string;
 
   @Prop({
@@ -38,13 +38,13 @@ export class Session extends Document {
   })
   sessionType: string;
 
-  @Prop({ required: true })
+  @Prop({ type: Date, required: true })
   startDateTime: Date;
 
-  @Prop({ required: true })
+  @Prop({ type: Date, required: true })
   endDateTime: Date;
 
-  @Prop({ default: false })
+  @Prop({ type: Boolean, default: false })
   isCanceled: boolean;
 
   @Prop({ type: WeatherSummarySchema })

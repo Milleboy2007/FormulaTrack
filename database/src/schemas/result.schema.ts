@@ -3,49 +3,49 @@ import { Document } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class Result extends Document {
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   meetingKey: number;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   sessionKey: number;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   driverKey: string;
 
-  @Prop() // peut être null dans les cas dns/dsq
+  @Prop({ type: Number }) // peut être null dans les cas dns/dsq
   position?: number;
 
-  @Prop() // même chose, peut être null dans les cas dns/dsq
+  @Prop({ type: Number }) // même chose, peut être null dans les cas dns/dsq
   startPosition?: number;
 
-  @Prop({ default: false })
+  @Prop({ type: Boolean, default: false })
   dnf: boolean;
 
-  @Prop({ default: false })
+  @Prop({ type: Boolean, default: false })
   dns: boolean;
 
-  @Prop({ default: false })
+  @Prop({ type: Boolean, default: false })
   dsq: boolean;
 
-  @Prop() // même chose, peut être null dans les cas dns/dsq
+  @Prop({ type: Number }) // même chose, peut être null dans les cas dns/dsq
   numberOfLaps?: number;
 
-  @Prop() // temps de la course au complet si une race, best lap time si pratique ou qualif
+  @Prop({ type: Number }) // temps de la course au complet si une race, best lap time si pratique ou qualif
   durationSeconds?: number;
 
   @Prop({ type: [Number], default: undefined }) // Q1-Q3, seulement pour les qualifying sessions
   qualifyingTimes?: number[];
 
-  @Prop() // secondes
+  @Prop({ type: Number }) // secondes
   gapToLeader?: number;
 
-  @Prop() // le N de "+N LAP(S)", absent si 0
+  @Prop({ type: Number }) // le N de "+N LAP(S)", absent si 0
   lapsBehind?: number;
 
-  @Prop() // optional, peut être mis plus tard
+  @Prop({ type: Number }) // optional, peut être mis plus tard
   points?: number;
 
-  @Prop() // secondes, pris de laps
+  @Prop({ type: Number }) // secondes, pris de laps
   fastestLapTime?: number;
 }
 
