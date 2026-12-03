@@ -8,5 +8,8 @@
     "class-validator": "^0.15.1",
     "mongoose": "^9.13.2",
     "typeorm": "^0.3.31"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
   }
 }

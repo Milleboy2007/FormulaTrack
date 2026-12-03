@@ -66,7 +66,7 @@ export class PilotController {
     example: '6501b2c3d4e5f6a7b8c9d0e1',
   })
   findOne(@Param('id') id: string) {
-    return this.pilotService.findOne(+id);
+    return this.pilotService.findOne(id);
   }
 
   @ApiOperation({
@@ -89,7 +89,7 @@ export class PilotController {
     example: '6501b2c3d4e5f6a7b8c9d0e1',
   })
   update(@Param('id') id: string, @Body() updatePilotDto: UpdatePilotDto) {
-    return this.pilotService.update(+id, updatePilotDto);
+    return this.pilotService.update(id, updatePilotDto);
   }
 
   @ApiOperation({
@@ -114,6 +114,6 @@ export class PilotController {
     example: '6501b2c3d4e5f6a7b8c9d0e1',
   })
   remove(@Param('id') id: string) {
-    return this.pilotService.remove(+id);
+    return this.pilotService.remove(id);
   }
 }

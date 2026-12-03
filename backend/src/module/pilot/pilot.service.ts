@@ -18,7 +18,7 @@ export class PilotService {
     return await this.pilotModel.find().exec();
   }
 
-  async findOne(id: number) {
+  async findOne(id: string) {
     const pilot = await this.pilotModel.findById(id).exec();
 
     if(!pilot) throw new NotFoundException('Le pilote est introuvable');
@@ -26,7 +26,7 @@ export class PilotService {
     return pilot;
   }
 
-  async update(id: number, updatePilotDto: UpdatePilotDto) {
+  async update(id: string, updatePilotDto: UpdatePilotDto) {
     const pilot = await this.findOne(id);
 
     Object.assign(pilot, updatePilotDto);
@@ -34,7 +34,7 @@ export class PilotService {
     return await pilot.save();
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     const pilot = await this.findOne(id);
     
     return this.pilotModel.deleteOne(pilot); 
