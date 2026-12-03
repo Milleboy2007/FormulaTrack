@@ -1,6 +1,10 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import Joi from 'joi';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import databaseConfig from './config/database.config.js';
 import { PilotModule } from './module/pilot/pilot.module.js';
 import { UserModule } from './module/user/user.module.js';
 import { TrackModule } from './module/track/track.module.js';
@@ -8,7 +12,26 @@ import { RaceModule } from './module/race/race.module.js';
 import { AuthModule } from './module/auth/auth.module.js';
 
 @Module({
-  imports: [PilotModule, UserModule, TrackModule, RaceModule, AuthModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [databaseConfig],
+      validationSchema: Joi.object({
+        MONGO_URI: Joi.string().required(),
+        PORT: Joi.number().default(3001),
+        JWT_SECRET: Joi.string().required(),
+        JWT_EXPIRES_IN: Joi.string().default('7d'),
+      }),
+    }),
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.get<string>('database.uri'),
+        autoIndex: process.env.NODE_ENV !== 'production',
+      }),
+    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
