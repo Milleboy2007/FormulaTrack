@@ -1,9 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { PilotService } from './pilot.service.js';
 import { CreatePilotDto } from './dto/create-pilot.dto.js';
 import { UpdatePilotDto } from './dto/update-pilot.dto.js';
 import { ApiBearerAuth, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiParam, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { Pilot } from './schemas/pilot.schema.js';
+import { AuthGuard } from '../../guard/auth.guard.js';
+import { AdminGuard } from '../../guard/admin.guard.js';
 
 @Controller({ path: 'pilotes', version: '1' })
 export class PilotController {
@@ -30,6 +32,7 @@ export class PilotController {
   @ApiForbiddenResponse({
     description: 'Rôle insuffisant'
   })
+  @UseGuards(AuthGuard, AdminGuard)
   @Post()
   create(@Body() createPilotDto: CreatePilotDto) {
     return this.pilotService.create(createPilotDto);
@@ -74,6 +77,11 @@ export class PilotController {
     description: 'Modifiction des informations du pilote associé à l\'id avec succès',
     type: Pilot,
   })
+  @ApiBearerAuth()
+  @ApiUnauthorizedResponse({
+    description: 'Token manquant ou invalide'
+  })
+  @UseGuards(AuthGuard)
   @Patch(':id')
   @ApiParam({
     name: 'id',
@@ -91,6 +99,14 @@ export class PilotController {
   @ApiNoContentResponse({
     description: 'Suppression du pilote avec succès',
   })
+  @ApiBearerAuth()
+  @ApiUnauthorizedResponse({
+    description: 'Token manquant ou invalide'
+  })
+  @ApiForbiddenResponse({
+    description: 'Rôle insuffisant'
+  })
+  @UseGuards(AuthGuard, AdminGuard)
   @Delete(':id')
   @ApiParam({
     name: 'id',
