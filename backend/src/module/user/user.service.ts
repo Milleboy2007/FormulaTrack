@@ -1,10 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { User } from './entities/user.schema.js';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { randomUUID } from 'crypto';
+import { isValidObjectId, Model } from 'mongoose';
 
 @Injectable()
 export class UserService {
@@ -14,15 +13,10 @@ export class UserService {
   ){}
 
   async create(createUserDto: CreateUserDto) {
-    const newUser:Partial<User> = {
-      id: randomUUID(),
-      ...createUserDto
-    }
-
     try{
-      return await this.userModel.create(newUser);
+      return await this.userModel.create(createUserDto);
     }catch(e){
-      if((e as any).code === 11000) throw new ConflictException('');
+      if((e as any).code === 11000) throw new ConflictException('Cet email est déjà utilisé');
       throw e;
     }
   }
@@ -36,17 +30,19 @@ export class UserService {
   }
 
   async findOne(id: string): Promise<User> {
-    const user = await this.userModel.findById({id: id}).exec();
+    if(!isValidObjectId(id)) throw new BadRequestException('ID invalide');
 
-    if(!user) throw new NotFoundException(`Utilisateur non trouver pour l'id ${id}`);
-
+    const user = await this.userModel.findById(id).exec();
+    if (!user) throw new NotFoundException(`Utilisateur non trouvé pour l'id ${id}`);
     return user;
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
+    if (!isValidObjectId(id)) throw new BadRequestException('ID invalide');
+
     try{
-      const updateUser = await this.userModel.findOneAndUpdate(
-        {id: id},
+      const updateUser = await this.userModel.findByIdAndUpdate(
+        id,
         { $set: updateUserDto},
         { returnDocument: 'after'}
       ).exec()
@@ -55,20 +51,17 @@ export class UserService {
 
       return updateUser;
     }catch(e){
-      if((e as any).code === 11000) throw new ConflictException('');
+      if((e as any).code === 11000) throw new ConflictException('Cet email est déjà utilisé');
       throw e;
     }
   }
 
   remove(id: string) {
-    return this.userModel.deleteOne({id: id}).exec();
+    if (!isValidObjectId(id)) throw new BadRequestException('ID invalide');
+    return this.userModel.findByIdAndDelete(id).exec();
   }
 
-  async findByEmail(email: string): Promise<User>{
-    const userFound = await this.userModel.findOne({email: email});
-
-    if(!userFound) throw new NotFoundException(`Aucun user trouver avec l'addresse mail ${email}`);
-
-    return userFound;
+  async findByEmail(email: string): Promise<User | null> {
+    return this.userModel.findOne({ email }).select('+passwordHash').exec();
   }
 }
