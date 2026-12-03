@@ -1,0 +1,53 @@
+#------------------------Auth Controller--------------------------
+### Inscription (Signup)
+POST http://localhost:3001/api/auth/signup
+Content-Type: application/json
+
+{
+  "name": "test",
+  "email": "test@formulatrack.com",
+  "password": "1234!"
+}
+
+### Connexion (Signin)
+POST http://localhost:3001/api/auth/signin
+Content-Type: application/json
+
+{
+  "email": "test@formulatrack.com",
+  "password": "1234!"
+}
+
+### Whoami
+GET http://localhost:3001/api/auth/whoami
+Authorization: Bearer <JWT token>
+
+#------------------ User Controller -------------------------
+
+### Créer un utilisateur
+POST http://localhost:3001/api/user
+Content-Type: application/json
+
+{
+  "name": "test",
+  "email": "test@formulatrack.com",
+  "passwordHash": "Password123!"
+}
+
+### Récupérer tous les utilisateurs
+GET http://localhost:3001/api/user
+Authorization: Bearer <JWT token>
+
+### Récupérer un utilisateur par ID
+GET http://localhost:3001/api/user/<id>
+
+### Modifier un utilisateur
+PATCH http://localhost:3001/api/user/<id>
+Content-Type: application/json
+
+{
+  "name": "test_mod"
+}
+
+### Supprimer un utilisateur
+DELETE http://localhost:3001/api/user/6b11cdd194b46d013495d4ac
