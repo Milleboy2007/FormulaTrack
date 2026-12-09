@@ -1,122 +1,61 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import React, {useMemo, useState} from 'react';
+import {NavLink, Link, Routes, Route, useNavigate, useParams, Navigate} from 'react-router-dom';
+import {
+ Activity, ArrowLeft, ArrowRight, BarChart3, CalendarDays, ChevronDown, ChevronRight,
+ CircleHelp, Clock3, Compass, Database, ExternalLink, Flag, Gauge, GitCompareArrows,
+ Heart, Home, Info, LockKeyhole, LogIn, LogOut, Menu, RefreshCw, Search,
+ ShieldCheck, SlidersHorizontal, Timer, Trophy, UserRound, Users, X
+} from 'lucide-react';
+import {routes,normalizeDriver,normalizeTeam,normalizeRace,normalizeCircuit} from './lib/api';
+import {useRemote} from './lib/useData';
+import {useAuth} from './lib/auth';
+import {useFavorites} from './lib/favorites';
+import {DriverCard,Headshot,Favorite,Status,Eyebrow,SectionHeading,Tile} from './components/Icons';
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+const links = [
+ {group:'RACE HUB',items:[['/','Accueil',Home],['/explore','Explorer',Compass],['/courses','Courses',Flag],['/circuits','Circuits',Gauge]]},
+ {group:'DATA INTELLIGENCE',items:[['/dashboard','Tableau de bord',BarChart3],['/pilotes','Pilotes',Users],['/comparaison','Comparaison',GitCompareArrows],['/statistiques','Statistiques',Activity]]},
+ {group:'MY PADDOCK',items:[['/favoris','Favoris',Heart],['/profil','Mon profil',UserRound]]},
+ {group:'ESPACE TECHNIQUE',items:[['/admin','Administration',ShieldCheck]]},
+];
+function Shell({children}){
+ const [open,setOpen] = useState(false);const {user,logout}=useAuth();
+ return <div className="app-shell">
+  <aside className={`sidebar ${open?'open':''}`}>
+   <Link to="/" className="brand" onClick={()=>setOpen(false)}><img src="/ft-logo.png" alt="FormulaTrack"/><div><strong>FORMULA<span>TRACK</span></strong><small>RACE INTELLIGENCE</small></div></Link>
+   <div className="season-switch"><span className="round-dot"/> Saison analysée <b>2025</b><ChevronDown size={14}/></div>
+   <nav aria-label="Navigation principale">{links.map(section=><div className="nav-group" key={section.group}><div className="nav-caption">{section.group}</div>{section.items.map(([to,label,Icon])=><NavLink key={to} to={to} end={to==='/'} onClick={()=>setOpen(false)} className={({isActive})=>`nav-link ${isActive?'active':''}`}><Icon size={18}/><span>{label}</span></NavLink>)}</div>)}</nav>
+   <div className="sidebar-bottom"><div className="data-label"><span className="pulse-dot"/> SOURCE : API NESTJS</div><p>Les statistiques affichées proviennent uniquement des données disponibles.</p><div className="sidebar-line"/>{user?<button className="sidebar-account" onClick={logout}><LogOut size={18}/> Déconnexion</button>:<Link className="sidebar-account" to="/connexion"><LogIn size={18}/> Se connecter <ArrowRight size={15}/></Link>}</div>
+  </aside>
+  {open&&<button className="mobile-backdrop" aria-label="Fermer le menu" onClick={()=>setOpen(false)}/>}
+  <div className="workspace"><header className="topbar"><button className="menu-button" aria-label="Ouvrir le menu" onClick={()=>setOpen(v=>!v)}><Menu size={22}/></button><div className="crumb"><span>FORMULATRACK</span><ChevronRight size={15}/><strong>2025 DATA HUB</strong></div><div className="top-right"><span className="live-label"><span/> SOURCE : API NESTJS</span><Link to="/profil" className="avatar-button" title="Mon profil"><UserRound size={19}/></Link></div></header><main className="main-content">{children}</main><footer className="footer"><span>© 2026 FormulaTrack · Projet pédagogique 420-514</span><span>Les analyses absentes ne sont pas remplacées par des chiffres fictifs.</span></footer></div>
+ </div>;
 }
-
-export default App
+function PageTitle({eyebrow,title,em,description,action}){return <div className="page-header"><div><Eyebrow>{eyebrow}</Eyebrow><h1>{title} {em&&<em>{em}</em>}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
+function InlineError({error}){return error?<div className="notice warning"><Info size={18}/><span>{error}</span></div>:null}
+function EmptyMini({title,subtitle}){return <div className="mini-empty"><Database size={29}/><b>{title}</b><p>{subtitle}</p></div>}
+function usePilots(){const s=useRemote(routes.pilots);const pilots=useMemo(()=>s.data?s.data.map(normalizeDriver).filter(x=>x.id):[],[s.data]);return {...s,pilots}}
+function useGoldTeams(){const s=useRemote(routes.goldTeams);const teams=useMemo(()=>s.data?s.data.map(normalizeTeam).filter(x=>x.name):[],[s.data]);return {...s,teams}}
+function SmallBarChart({teams}){
+ const top=teams.reduce((m,t)=>Math.max(m,t.observations),0)||1;
+ return <div className="bar-list">{teams.map(t=><div className="bar-row" key={t.name}><div className="bar-name" title={t.name}>{t.name}</div><div className="bar-track"><span style={{width:`${(t.observations/top)*100}%`}}/></div><b>{t.observations}</b></div>)}</div>
+}
+function Landing(){const navigate=useNavigate();const d=usePilots();const gold=useGoldTeams();return <div className="page-stack">
+ <section className="hero"><div className="hero-shade"/><div className="hero-content"><div className="hero-badge"><span/> DATA-DRIVEN FORMULA ONE</div><h1>EVERY LAP.<br/><em>EVERY DETAIL.</em></h1><p>Explore la grille 2025, découvre les pilotes et suis les analyses calculées par ton pipeline Bronze → Silver → Gold.</p><div className="hero-actions"><button className="button primary" onClick={()=>navigate('/dashboard')}>Accéder au dashboard <ArrowRight size={17}/></button><button className="button ghost" onClick={()=>navigate('/pilotes')}>Voir les pilotes</button></div></div><div className="hero-side"><small>F1 / SEASON</small><strong>2025</strong><span>DATA INTELLIGENCE</span></div></section>
+ <div className="stat-grid"><Tile title="Pilotes disponibles" value={d.loading?'…':d.error?'—':d.pilots.length} subtitle="Depuis l’API NestJS" icon={Users}/><Tile title="Écuries analysées" value={gold.loading?'…':gold.error?'—':gold.teams.length} subtitle="Depuis la collection Gold exposée" icon={Flag}/><Tile title="Saison" value="2025" subtitle="Jeu de données sélectionné" icon={CalendarDays}/><Tile title="Source" value="API" subtitle="Aucune statistique inventée" icon={Database}/></div>
+ <div className="two-col"><section className="panel"><SectionHeading kicker="MEET THE GRID" title="À découvrir" description="Portraits récupérés depuis les données pilotes du backend." action={<Link className="text-link" to="/pilotes">Tous les pilotes <ArrowRight size={16}/></Link>}/><Status loading={d.loading} error={d.error} onRetry={d.refresh} empty={!d.pilots.length}><div className="mini-driver-grid">{d.pilots.slice(0,4).map(p=><div className="mini-driver" key={p.id} onClick={()=>navigate(`/pilotes/${encodeURIComponent(p.id)}`)} role="button" tabIndex={0} onKeyDown={e=>e.key==='Enter'&&navigate(`/pilotes/${encodeURIComponent(p.id)}`)}><Headshot driver={p}/><div><small>{p.team}</small><strong>{p.name}</strong></div><ArrowRight size={16}/></div>)}</div></Status></section>
+ <section className="panel"><SectionHeading kicker="BRONZE → SILVER → GOLD" title="Du brut à l'analyse" description="Les résultats Gold sont visibles dès que l’API les expose."/><div className="pipeline"><div><span>01</span><b>BRONZE</b><small>Données sources OpenF1</small></div><ChevronRight/><div><span>02</span><b>SILVER</b><small>Nettoyage pandas</small></div><ChevronRight/><div><span>03</span><b>GOLD</b><small>Résultats agrégés</small></div></div><div className="info-strip"><Info size={17}/> Les temps au tour et la télémétrie ne sont pas encore exposés par le backend.</div></section></div>
+ </div>}
+function Pilots(){const {pilots,loading,error,refresh}=usePilots();const [query,setQuery]=useState('');const [team,setTeam]=useState('Toutes les écuries');const [sort,setSort]=useState('name');const navigate=useNavigate();const teams=useMemo(()=>[...new Set(pilots.map(x=>x.team))].sort(),[pilots]);const shown=useMemo(()=>pilots.filter(p=>(p.name+' '+p.acronym+' '+p.team+' '+p.number).toLowerCase().includes(query.toLowerCase())&&(team==='Toutes les écuries'||p.team===team)).sort((a,b)=>sort==='number'?Number(a.number??999)-Number(b.number??999):a.name.localeCompare(b.name)),[pilots,query,team,sort]);return <div className="page-stack"><PageTitle eyebrow="2025 DRIVER DIRECTORY" title="Meet the" em="grid." description="Profils et photographies des pilotes provenant du backend NestJS." action={<button className="button outline" onClick={refresh}><RefreshCw size={16}/> Actualiser</button>}/><div className="panel"><div className="directory-controls"><div className="search-control"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un pilote ou une écurie…" aria-label="Rechercher des pilotes"/></div><select value={team} onChange={e=>setTeam(e.target.value)} aria-label="Filtrer par écurie"><option>Toutes les écuries</option>{teams.map(t=><option key={t}>{t}</option>)}</select><select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Trier"><option value="name">Par nom</option><option value="number">Par numéro</option></select><span className="result-count">{shown.length} pilotes</span></div><Status loading={loading} error={error} onRetry={refresh} empty={!shown.length}><div className="driver-grid">{shown.map(driver=><DriverCard key={driver.id} driver={driver} onClick={()=>navigate(`/pilotes/${encodeURIComponent(driver.id)}`)}/>)}</div></Status></div></div>}
+function PilotDetail(){const {id}=useParams();const {pilots,loading,error,refresh}=usePilots();const d=pilots.find(x=>x.id===id);return <div className="page-stack"><Link to="/pilotes" className="back-link"><ArrowLeft size={17}/> Retour aux pilotes</Link><Status loading={loading} error={error} onRetry={refresh} empty={!d}><section className="profile-hero" style={{'--driver-color':d?.color}}><div><Eyebrow>DRIVER PROFILE / 2025</Eyebrow><h1>{d?.name}</h1><p>{d?.team}</p><div className="profile-badges"><span>{d?.number!=null?`NUMÉRO ${d.number}`:'NUMÉRO INDISPONIBLE'}</span><span>{d?.acronym}</span></div><Favorite id={d?.id||''}/></div><Headshot large driver={d}/></section><section className="panel"><SectionHeading kicker="DRIVER DATA" title="Informations disponibles"/><div className="detail-grid"><div><span>Nom complet</span><strong>{d?.name}</strong></div><div><span>Écurie</span><strong>{d?.team}</strong></div><div><span>Numéro</span><strong>{d?.number??'Non disponible'}</strong></div><div><span>Code pilote</span><strong>{d?.id}</strong></div></div><div className="info-strip"><Info size={17}/> Les points, podiums et temps au tour n'ont pas encore été fournis par le backend.</div></section></Status></div>}
+function Dashboard(){const drivers=usePilots();const gold=useGoldTeams();const count=gold.teams.reduce((sum,t)=>sum+t.observations,0);return <div className="page-stack"><PageTitle eyebrow="DATA OVERVIEW / SEASON 2025" title="Race" em="intelligence." description="Données réelles servies par l’API, sans scores de course inventés." action={<button className="button outline" onClick={()=>{drivers.refresh();gold.refresh()}}><RefreshCw size={16}/> Actualiser</button>}/><div className="stat-grid"><Tile title="Pilotes exposés" value={drivers.loading?'…':drivers.error?'—':drivers.pilots.length} subtitle="API /pilotes" icon={Users}/><Tile title="Écuries Gold" value={gold.loading?'…':gold.error?'—':gold.teams.length} subtitle="Agrégats publiés" icon={Flag}/><Tile title="Enregistrements Gold" value={gold.loading?'…':gold.error?'—':count} subtitle="Couverture des données" icon={Database}/><Tile title="Données de performance" value="—" subtitle="En attente de laps / telemetry" icon={Gauge}/></div><div className="two-col"><section className="panel"><SectionHeading kicker="DATA COVERAGE" title="Données par écurie" description="Nombre d'observations, pas un classement de performance."/><Status loading={gold.loading} error={gold.error} onRetry={gold.refresh} empty={!gold.teams.length}><SmallBarChart teams={gold.teams}/></Status></section><section className="panel"><SectionHeading kicker="API STATUS" title="État de l'intégration"/><div className="integration-list"><div><span className={`integration-dot ${!drivers.loading&&!drivers.error?'ok':'warn'}`}/><strong>Pilotes</strong><small>{drivers.loading?'Vérification…':drivers.error?'Route indisponible':'Liste disponible'}</small></div><div><span className={`integration-dot ${!gold.loading&&!gold.error?'ok':'warn'}`}/><strong>Statistiques Gold</strong><small>{gold.loading?'Vérification…':gold.error?'Route à ajouter au backend':'Résultats disponibles'}</small></div><div><span className="integration-dot warn"/><strong>Performance</strong><small>En attente des données OpenF1 détaillées</small></div></div><div className="info-strip"><Info size={17}/> Les graphiques de performance seront calculés lorsque les collections laps, stints et car_data seront ingérées et exposées.</div></section></div></div>}
+function Compare(){const {pilots,loading,error,refresh}=usePilots();const [first,setFirst]=useState('');const [second,setSecond]=useState('');const a=pilots.find(p=>p.id===(first||pilots[0]?.id));const b=pilots.find(p=>p.id===(second||pilots.find(x=>x.id!==a?.id)?.id));return <div className="page-stack"><PageTitle eyebrow="HEAD TO HEAD" title="Driver" em="comparison." description="Comparer les profils disponibles, sans inventer des temps au tour."/><Status loading={loading} error={error} onRetry={refresh} empty={pilots.length<2}><div className="panel"><div className="compare-selects"><label>PILOTE A<select value={a?.id||''} onChange={e=>setFirst(e.target.value)}>{pilots.filter(x=>x.id!==b?.id).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><span className="versus">VS</span><label>PILOTE B<select value={b?.id||''} onChange={e=>setSecond(e.target.value)}>{pilots.filter(x=>x.id!==a?.id).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div><div className="duel-grid">{[a,b].map(p=><div className="duel-driver" key={p?.id} style={{'--driver-color':p?.color}}><Headshot driver={p} large/><h2>{p?.name}</h2><small>{p?.team}</small><div className="duel-num">#{p?.number??'—'}</div></div>)}</div><div className="info-strip"><Info size={17}/> Les écarts de vitesse, le rythme moyen et l'écart-type nécessitent les collections de tours et télémétrie.</div></div></Status></div>}
+function Directory({kind}){const race=kind==='courses';const path=race?routes.races:routes.circuits;const s=useRemote(path);const [search,setSearch]=useState('');const records=useMemo(()=>s.data?s.data.map(race?normalizeRace:normalizeCircuit):[],[s.data,race]);const shown=records.filter(x=>(x.name+' '+(x.location||x.country||'')).toLowerCase().includes(search.toLowerCase()));return <div className="page-stack"><PageTitle eyebrow={race?'F1 CALENDAR':'TRACK DIRECTORY'} title={race?'Race':'Circuit'} em="explorer." description={race?'Courses récupérées depuis l’API NestJS.':'Circuits récupérés depuis l’API NestJS.'}/><section className="panel"><div className="directory-controls"><div className="search-control"><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={race?'Rechercher une course…':'Rechercher un circuit…'}/></div><button className="button outline" onClick={s.refresh}><RefreshCw size={16}/> Actualiser</button></div><Status loading={s.loading} error={s.error} onRetry={s.refresh} empty={!shown.length}><div className="simple-grid">{shown.map(x=><article className="list-card" key={x.id}><div className="list-card-icon">{race?<Flag size={26}/>:<Gauge size={26}/>}</div><Eyebrow>{race?'GRAND PRIX':'CIRCUIT'}</Eyebrow><h3>{x.name}</h3><p>{x.location||x.country||'Informations à venir'}</p>{x.date&&<small>{new Date(x.date).toLocaleDateString('fr-CA')}</small>}</article>)}</div></Status></section></div>}
+function Explore(){const navigate=useNavigate();const cards=[['Pilotes','Portraits, écuries et numéros',Users,'/pilotes'],['Courses','Calendrier et événements',Flag,'/courses'],['Circuits','Répertoire des circuits',Gauge,'/circuits'],['Analyses','Résultats statistiques Gold',BarChart3,'/statistiques']];return <div className="page-stack"><PageTitle eyebrow="EXPLORE FORMULATRACK" title="Explore the" em="paddock." description="Navigue dans les ressources disponibles depuis le backend."/><div className="explore-grid">{cards.map(([name,desc,Icon,path])=><button className="explore-tile" key={name} onClick={()=>navigate(path)}><div className="explore-icon"><Icon size={30}/></div><div><Eyebrow>DISCOVER</Eyebrow><h2>{name}</h2><p>{desc}</p></div><ArrowRight size={19}/></button>)}</div></div>}
+function Stats(){const gold=useGoldTeams();return <div className="page-stack"><PageTitle eyebrow="STATISTICAL LAB" title="Data" em="insights." description="Un espace pour les véritables résultats statistiques calculés par pandas / NumPy."/><section className="panel"><SectionHeading kicker="GOLD / QUALITÉ DES DONNÉES" title="Couverture des écuries" description="Statistique actuellement calculée par le pipeline."/><Status loading={gold.loading} error={gold.error} onRetry={gold.refresh} empty={!gold.teams.length}><SmallBarChart teams={gold.teams}/></Status></section><section className="panel"><SectionHeading kicker="COMING FROM ANALYTICS" title="Analyses de performance" description="Les graphiques ne seront activés qu'avec des données mesurées."/><div className="future-grid">{[['Temps au tour','Moyennes et dispersion','laps'],['Vitesse et RPM','Corrélation de Pearson','car_data'],['Usure des pneus','Évolution par tour','laps + stints'],['Régularité','Écart-type et IQR','laps']].map(([name,desc,source])=><div className="future-card" key={name}><span><Clock3 size={20}/> En attente</span><h3>{name}</h3><p>{desc}</p><small>Source : {source}</small></div>)}</div></section></div>}
+function Favorites(){const {items,toggle}=useFavorites();const {pilots,loading,error,refresh}=usePilots();const chosen=pilots.filter(x=>items.includes(x.id));return <div className="page-stack"><PageTitle eyebrow="YOUR PADDOCK" title="Mes" em="favoris." description="Les favoris sont enregistrés dans ce navigateur, pas encore dans le compte MongoDB."/><div className="panel"><Status loading={loading} error={error} onRetry={refresh} empty={!chosen.length}><div className="driver-grid">{chosen.map(p=><DriverCard key={p.id} driver={p} onClick={()=>{location.assign(`/pilotes/${encodeURIComponent(p.id)}`)}}/>)}</div></Status>{!loading&&!error&&!chosen.length&&<Link to="/pilotes" className="button primary">Explorer les pilotes <ArrowRight size={16}/></Link>}</div></div>}
+function AuthPage(){const {user,login,register}=useAuth();const navigate=useNavigate();const [mode,setMode]=useState('login');const [form,setForm]=useState({name:'',email:'',password:'',confirm:''});const [busy,setBusy]=useState(false);const [error,setError]=useState('');if(user)return <Navigate to="/profil" replace/>;async function submit(e){e.preventDefault();setError('');if(mode==='register'&&form.password!==form.confirm){setError('Les mots de passe ne correspondent pas.');return;}setBusy(true);try{if(mode==='login')await login(form.email,form.password);else await register(form.name,form.email,form.password);navigate('/profil');}catch(e){setError(e.message)}finally{setBusy(false)}}return <div className="auth-layout"><div className="auth-art"><Eyebrow>JOIN THE PADDOCK</Eyebrow><h1>BE PART OF<br/><em>THE GRID.</em></h1><p>Un seul compte pour retrouver ton espace FormulaTrack.</p></div><section className="auth-form panel"><Eyebrow>ACCOUNT ACCESS</Eyebrow><h2>{mode==='login'?'Se connecter':'Créer un compte'}</h2><p>Authentification via le backend NestJS.</p><div className="auth-tabs"><button className={mode==='login'?'selected':''} onClick={()=>{setMode('login');setError('')}}>Connexion</button><button className={mode==='register'?'selected':''} onClick={()=>{setMode('register');setError('')}}>Inscription</button></div><form onSubmit={submit}>{mode==='register'&&<label>Nom complet<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} autoComplete="name"/></label>}<label>Adresse courriel<input type="email" required value={form.email} onChange={e=>setForm({...form,email:e.target.value})} autoComplete="email"/></label><label>Mot de passe<input type="password" required value={form.password} onChange={e=>setForm({...form,password:e.target.value})} autoComplete={mode==='login'?'current-password':'new-password'}/></label>{mode==='register'&&<label>Confirmer le mot de passe<input type="password" required value={form.confirm} onChange={e=>setForm({...form,confirm:e.target.value})}/></label>}{error&&<InlineError error={error}/>}<button className="button primary wide" type="submit" disabled={busy}>{busy?'Connexion…':mode==='login'?'Se connecter':'Créer mon compte'} <ArrowRight size={17}/></button></form></section></div>}
+function Profile(){const {user,checking,logout}=useAuth();if(checking)return <div className="message-state">Chargement du compte…</div>;if(!user)return <div className="page-stack"><PageTitle eyebrow="YOUR PADDOCK" title="Mon" em="profil."/><div className="panel"><EmptyMini title="Connexion requise" subtitle="Connecte-toi pour voir ton profil."/><Link to="/connexion" className="button primary"><LogIn size={17}/> Se connecter</Link></div></div>;return <div className="page-stack"><PageTitle eyebrow="ACCOUNT" title="Mon" em="profil."/><div className="panel"><div className="account-head"><div className="account-avatar"><UserRound size={38}/></div><div><h2>{user.name||'Utilisateur'}</h2><span className="badge">{user.role||'user'}</span></div></div><div className="detail-grid"><div><span>Courriel</span><strong>{user.email||'—'}</strong></div><div><span>Rôle</span><strong>{user.role||'user'}</strong></div><div><span>Favoris du compte</span><strong>{Array.isArray(user.favoriteDriverKeys)?user.favoriteDriverKeys.length:'Non fourni'}</strong></div></div><p className="muted-note">L'édition du profil et la synchronisation des favoris nécessitent des routes backend dédiées.</p><button className="button outline" onClick={logout}><LogOut size={17}/> Se déconnecter</button></div></div>}
+function Admin(){const {user}=useAuth();return <div className="page-stack"><PageTitle eyebrow="SYSTEM OPERATIONS" title="Admin" em="console." description="Suivi prévu pour le pipeline automatique. Les actions ne sont pas disponibles sans routes backend sécurisées."/><div className="stat-grid"><Tile title="Dernière ingestion" value="—" subtitle="Route de suivi absente" icon={Database}/><Tile title="Dernier Gold" value="—" subtitle="Route de suivi absente" icon={BarChart3}/><Tile title="Erreurs pipeline" value="—" subtitle="Logs non exposés" icon={Activity}/><Tile title="Accès" value={user?.role==='admin'?'Admin':'Restreint'} subtitle="Contrôle des rôles côté serveur" icon={ShieldCheck}/></div><div className="panel"><SectionHeading kicker="PIPELINE CONTROLS" title="Exécutions et historique"/><div className="message-state"><LockKeyhole size={26}/><h3>Fonctionnalité backend à intégrer</h3><p>À créer : routes de suivi des traitements et déclenchement manuel, protégées par AuthGuard + AdminGuard.</p><button className="button outline" disabled>Déclencher une ingestion</button></div></div></div>}
+function NotFound(){return <div className="page-stack"><PageTitle eyebrow="404" title="Page" em="introuvable."/><Link to="/" className="button primary">Retour à l'accueil</Link></div>}
+export default function App(){return <Shell><Routes><Route path="/" element={<Landing/>}/><Route path="/explore" element={<Explore/>}/><Route path="/pilotes" element={<Pilots/>}/><Route path="/pilotes/:id" element={<PilotDetail/>}/><Route path="/dashboard" element={<Dashboard/>}/><Route path="/comparaison" element={<Compare/>}/><Route path="/statistiques" element={<Stats/>}/><Route path="/courses" element={<Directory kind="courses"/>}/><Route path="/circuits" element={<Directory kind="circuits"/>}/><Route path="/favoris" element={<Favorites/>}/><Route path="/profil" element={<Profile/>}/><Route path="/connexion" element={<AuthPage/>}/><Route path="/admin" element={<Admin/>}/><Route path="*" element={<NotFound/>}/></Routes></Shell>}
