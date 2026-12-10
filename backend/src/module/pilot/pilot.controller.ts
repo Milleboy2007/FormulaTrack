@@ -81,7 +81,7 @@ export class PilotController {
   @ApiUnauthorizedResponse({
     description: 'Token manquant ou invalide'
   })
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, AdminGuard)
   @Patch(':id')
   @ApiParam({
     name: 'id',

@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { IsEmpty, IsNotEmpty, IsNumber, IsString, Max, MaxLength, Min } from "class-validator";
+import { IsNotEmpty, IsNumber, IsString, Max, MaxLength, Min } from "class-validator";
 import { HydratedDocument } from "mongoose";
 
 export type DriverSeasonDocument = HydratedDocument<DriverSeason>;
@@ -8,7 +8,8 @@ export type DriverSeasonDocument = HydratedDocument<DriverSeason>;
 export class DriverSeason {
     @IsNumber()
     @IsNotEmpty()
-    @Max(4)
+    @Min(1951)
+    @Max(2026)
     @Prop({ required: true})
     year: number;
 
@@ -19,14 +20,15 @@ export class DriverSeason {
     teamName: string;
 
     @IsString()
-    @IsEmpty()
+    @IsNotEmpty()
     @MaxLength(10)
     @Prop({ required: true})
     teamColour: string;
 
     @IsNumber()
     @IsNotEmpty()
-    @Min(2)
+    @Min(1)
+    @Max(99)
     @Prop({ required: true})
     number: number;
 }

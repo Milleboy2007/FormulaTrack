@@ -35,8 +35,8 @@ export class PilotService {
   }
 
   async remove(id: string) {
-    const pilot = await this.findOne(id);
+    await this.findOne(id);
     
-    return this.pilotModel.deleteOne(pilot); 
+    return this.pilotModel.deleteOne({_id: id}); 
   }
 }
