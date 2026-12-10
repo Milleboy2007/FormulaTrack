@@ -7,7 +7,7 @@ export class DriverKeyParamDto {
   })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(30)
+  @MaxLength(60)
   @Matches(/^[a-z0-9-]{2,60}$/, { message: 'driverKey invalide (ex: max-verstappen)' })
   driverKey: string;
 }
