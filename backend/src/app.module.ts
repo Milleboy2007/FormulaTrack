@@ -1,6 +1,12 @@
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import Joi from 'joi';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import databaseConfig from './config/database.config.js';
 import { PilotModule } from './module/pilot/pilot.module.js';
 import { UserModule } from './module/user/user.module.js';
 import { TrackModule } from './module/track/track.module.js';
@@ -9,8 +15,28 @@ import { AuthModule } from './module/auth/auth.module.js';
 import { GrandPrixModule } from './module/grand-prix/grand-prix.module.js';
 
 @Module({
-  imports: [PilotModule, UserModule, TrackModule, RaceModule, AuthModule, GrandPrixModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [databaseConfig],
+      validationSchema: Joi.object({
+        MONGO_URI: Joi.string().required(),
+        PORT: Joi.number().default(3001),
+        JWT_SECRET: Joi.string().required(),
+        JWT_EXPIRES_IN: Joi.string().default('7d'),
+        CORS_ORIGIN: Joi.string().uri().default('http://localhost:5173'),
+      }),
+    }),
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.get<string>('database.uri'),
+        autoIndex: process.env.NODE_ENV !== 'production',
+      }),
+    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+  ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

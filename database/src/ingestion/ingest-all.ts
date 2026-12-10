@@ -9,7 +9,9 @@ import { GrandPrixSchema } from '../schemas/grandprix.schema';
 import { CircuitSchema } from '../schemas/circuit.schema';
 import { SessionSchema } from '../schemas/session.schema';
 import { DriverSchema } from '../schemas/driver.schema';
- 
+import process from 'process';
+
+// Réutilisation des schémas de l'équipe (aucune modification nécessaire).
 const GrandPrix = mongoose.models.GrandPrix || mongoose.model('GrandPrix', GrandPrixSchema);
 const Circuit = mongoose.models.Circuit || mongoose.model('Circuit', CircuitSchema);
 const Session = mongoose.models.Session || mongoose.model('Session', SessionSchema);
