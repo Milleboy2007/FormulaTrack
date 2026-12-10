@@ -3,7 +3,7 @@ import { AuthService } from './auth.service.js';
 import { SigninDto } from './dto/signin.dto.js';
 import { SignupDto } from './dto/signup.dto.js';
 import { CurrentUser } from '../user/decorators/current-user.dto.js';
-import { User } from '../user/entities/user.schema.js';
+import { User } from '../user/schemas/user.schema.js';
 import { AuthGuard } from '../../guard/auth.guard.js';
 import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 

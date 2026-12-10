@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, UpdateQuery } from 'mongoose';
-import { User } from './entities/user.schema.js';
+import { User } from './schemas/user.schema.js';
 
 const FAVORITE_FIELDS = 'favoriteDriverKeys favoriteCircuitKeys favoriteSessionKeys';
 
