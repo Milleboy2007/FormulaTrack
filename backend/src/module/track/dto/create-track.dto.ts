@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsOptional, IsString, IsNumber, ArrayUnique, MaxLength, IsNotEmptyObject } from 'class-validator';
-import { CircuitType } from '../enums/circuit-type.enum.js';
+import { CircuitType } from '../../../enums/circuit-type.enum.js';
 
 export class CreateTrackDto {
     @IsNotEmpty()
