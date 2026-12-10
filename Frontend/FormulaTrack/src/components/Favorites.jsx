@@ -18,11 +18,19 @@ const SECTIONS = [
     add: favoritesApi.addCircuit,
     remove: favoritesApi.removeCircuit,
   },
+  {
+    key: 'courses',
+    title: 'Courses',
+    placeholder: 'ex : 9158 (sessionKey)',
+    inputType: 'number',
+    add: favoritesApi.addRace,
+    remove: favoritesApi.removeRace,
+  },
 ];
 
 export default function Favorites() {
   const [favorites, setFavorites] = useState(null);
-  const [inputs, setInputs] = useState({ pilotes: '', circuits: '' });
+  const [inputs, setInputs] = useState({ pilotes: '', circuits: '', courses: '' });
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -61,7 +69,7 @@ export default function Favorites() {
           <div key={section.key} className="favorites-section">
             <h3>{section.title}</h3>
 
-            {favorites[section.key].length === 0 ? (
+            {(favorites[section.key] ?? []).length === 0 ? (
               <p className="empty">Aucun favori pour l’instant.</p>
             ) : (
               <ul className="chips">
