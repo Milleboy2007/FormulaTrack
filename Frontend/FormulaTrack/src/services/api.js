@@ -62,6 +62,8 @@ export const favoritesApi = {
   removeDriver: (driverKey) => api.del(`/v1/user/me/favoris/pilotes/${encodeURIComponent(driverKey)}`),
   addCircuit: (circuitKey) => api.post(`/v1/user/me/favoris/circuits/${encodeURIComponent(circuitKey)}`),
   removeCircuit: (circuitKey) => api.del(`/v1/user/me/favoris/circuits/${encodeURIComponent(circuitKey)}`),
+  addRace: (sessionKey) => api.post(`/v1/user/me/favoris/courses/${encodeURIComponent(sessionKey)}`),
+  removeRace: (sessionKey) => api.del(`/v1/user/me/favoris/courses/${encodeURIComponent(sessionKey)}`),
 };
 
 export const userApi = {

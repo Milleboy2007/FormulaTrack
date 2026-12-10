@@ -19,6 +19,9 @@ export class User extends Document {
   @Prop({ type: [Number], default: [] })
   favoriteCircuitKeys: number[];
 
+  @Prop({ type: [Number], default: [] })
+  favoriteSessionKeys: number[];
+
   @Prop({ default: 'user'})
   role: string;
 }

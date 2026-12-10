@@ -37,4 +37,14 @@ export class FavoritesController {
   removeCircuit(@CurrentUser() user: JwtPayload, @Param('circuitKey', ParseIntPipe) circuitKey: number) {
     return this.favoritesService.removeCircuit(user.sub, circuitKey);
   }
+
+ @Post('courses/:sessionKey')
+ addRace(@CurrentUser() user: JwtPayload, @Param('sessionKey', ParseIntPipe) sessionKey: number) {
+    return this.favoritesService.addRace(user.sub, sessionKey);
+  }
+
+  @Delete('courses/:sessionKey')
+  removeRace(@CurrentUser() user: JwtPayload, @Param('sessionKey', ParseIntPipe) sessionKey: number) {
+    return this.favoritesService.removeRace(user.sub, sessionKey);
+  }
 }
