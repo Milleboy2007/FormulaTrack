@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
-    ArrayNotEmpty, IsArray, IsEnum, IsInt, IsNotEmpty, IsNumber,
+    ArrayNotEmpty, IsArray, IsEnum, IsInt, IsNumber,
     IsString, IsUrl, Max, MaxLength, Min, ValidateNested,
 } from 'class-validator';
 import { CornerDirection } from '../../../enums/corner-direction.enum.js';
