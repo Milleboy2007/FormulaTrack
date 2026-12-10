@@ -56,6 +56,14 @@ export const authApi = {
   whoami: () => api.get('/auth/whoami'),
 };
 
+export const favoritesApi = {
+  list: () => api.get('/v1/user/me/favoris'),
+  addDriver: (driverKey) => api.post(`/v1/user/me/favoris/pilotes/${encodeURIComponent(driverKey)}`),
+  removeDriver: (driverKey) => api.del(`/v1/user/me/favoris/pilotes/${encodeURIComponent(driverKey)}`),
+  addCircuit: (circuitKey) => api.post(`/v1/user/me/favoris/circuits/${encodeURIComponent(circuitKey)}`),
+  removeCircuit: (circuitKey) => api.del(`/v1/user/me/favoris/circuits/${encodeURIComponent(circuitKey)}`),
+};
+
 export const userApi = {
   list: () => api.get('/user'),
   getOne: (id) => api.get(`/user/${id}`),

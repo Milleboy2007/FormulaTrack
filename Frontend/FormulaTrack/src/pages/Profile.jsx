@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { userApi } from '../services/api';
+import Favorites from '../components/Favorites';
 
 export default function Profile() {
   const { user, logout } = useAuth();
@@ -59,10 +60,10 @@ export default function Profile() {
         <div className="card info">
           <p><span>Rôle</span> {profile.role}</p>
           <p><span>Membre depuis</span> {new Date(profile.createdAt).toLocaleDateString('fr-CA')}</p>
-          <p><span>Pilotes favoris</span> {profile.favoriteDriverKeys?.length ?? 0}</p>
-          <p><span>Circuits favoris</span> {profile.favoriteCircuitKeys?.length ?? 0}</p>
         </div>
       )}
+
+      <Favorites />
 
       <form className="card form" onSubmit={handleSave}>
         <h2>Modifier mes informations</h2>
