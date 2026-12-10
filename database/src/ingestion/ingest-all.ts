@@ -1,9 +1,7 @@
-/**
- * FormulaTrack - Étape 1 : récupérer les Grands Prix, circuits, sessions et pilotes.
- * Pour tester : npx tsx src/ingestion/ingest-all.ts
- * Pour écrire : npx tsx src/ingestion/ingest-all.ts --write
- * Pour une saison complète : ajouter --all
- */
+// FormulaTrack - Ingestion des données OpenF1 (saison 2025)
+// Test : npx tsx src/ingestion/ingest-all.ts --only=laps
+// Import : npx tsx src/ingestion/ingest-all.ts --only=laps --all --write
+ 
 import 'reflect-metadata';
 import mongoose from 'mongoose';
 import databaseConnection from '../connect';
@@ -18,208 +16,234 @@ const GrandPrix = mongoose.models.GrandPrix || mongoose.model('GrandPrix', Grand
 const Circuit = mongoose.models.Circuit || mongoose.model('Circuit', CircuitSchema);
 const Session = mongoose.models.Session || mongoose.model('Session', SessionSchema);
 const Driver = mongoose.models.Driver || mongoose.model('Driver', DriverSchema);
-
-// Réponses OpenF1 : les champs sont contrôlés avant insertion.
-type Ligne = Record<string, any>;
-type Ressource = 'grandprix' | 'circuits' | 'sessions' | 'pilotes';
-const categories: Ressource[] = ['grandprix', 'circuits', 'sessions', 'pilotes'];
-const args = process.argv.slice(2);
-const annee = Number(args.find(a => a.startsWith('--year='))?.split('=')[1] ?? '2025');
-const ecrire = args.includes('--write');
-const toutes = args.includes('--all');
-const numeroGrandPrix = Number(args.find(a => a.startsWith('--meeting='))?.split('=')[1] ?? '0');
-const seulement = args.find(a => a.startsWith('--only='))?.split('=')[1] as Ressource | undefined;
-
-if (!Number.isInteger(annee) || annee < 2023 || annee > 2100) throw new Error('Année invalide (2023 ou plus).');
-if (seulement && !categories.includes(seulement)) throw new Error('Option --only inconnue.');
-
-const dormir = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-// 1. Appeler l'API OpenF1 et réessayer en cas de surcharge temporaire.
-async function recuperer(endpoint: string, params: Record<string, string | number>): Promise<Ligne[]> {
+ 
+type Donnee = Record<string, any>;
+ 
+const options = process.argv.slice(2);
+const annee = Number(options.find(x => x.startsWith('--year='))?.split('=')[1] || 2025);
+const ecrire = options.includes('--write');
+const tout = options.includes('--all');
+const meetingChoisi = Number(options.find(x => x.startsWith('--meeting='))?.split('=')[1] || 0);
+const seulement = options.find(x => x.startsWith('--only='))?.split('=')[1];
+const categories = ['grandprix', 'circuits', 'sessions', 'pilotes', 'laps', 'stints', 'position', 'car_data'];
+ 
+if (!Number.isInteger(annee) || annee < 2023) throw new Error('Année invalide');
+if (seulement && !categories.includes(seulement)) throw new Error('Catégorie inconnue : ' + seulement);
+ 
+const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+ 
+async function demander(endpoint: string, params: Record<string, number>): Promise<Donnee[]> {
   const url = new URL(`https://api.openf1.org/v1/${endpoint}`);
-  Object.entries(params).forEach(([cle, valeur]) => url.searchParams.set(cle, String(valeur)));
+  for (const [cle, valeur] of Object.entries(params)) url.searchParams.set(cle, String(valeur));
+ 
   for (let essai = 1; essai <= 4; essai++) {
     try {
-      const reponse = await fetch(url, { signal: AbortSignal.timeout(30000) });
-      if ((reponse.status === 429 || reponse.status >= 500) && essai < 4) {
-        await dormir(essai * 1500);
-        continue;
-      }
-      if (!reponse.ok) throw new Error(`OpenF1 HTTP ${reponse.status}: ${endpoint}`);
-      const donnees: unknown = await reponse.json();
-      if (!Array.isArray(donnees)) throw new Error(`Format inattendu pour ${endpoint}`);
-      return donnees as Ligne[];
+      const reponse = await fetch(url, { signal: AbortSignal.timeout(120000) });
+      if (!reponse.ok) throw new Error(`HTTP ${reponse.status} (${endpoint})`);
+      const donnees = await reponse.json();
+      if (!Array.isArray(donnees)) throw new Error(`Réponse invalide : ${endpoint}`);
+      return donnees;
     } catch (erreur) {
       if (essai === 4) throw erreur;
-      await dormir(essai * 1500);
+      console.log(`Nouvel essai pour ${endpoint} (${essai}/4)`);
+      await pause(essai * 2000);
     }
   }
-  throw new Error(`Impossible de lire ${endpoint}`);
+  return [];
 }
-
-function dateValide(valeur: unknown): Date | undefined {
-  if (typeof valeur !== 'string') return undefined;
-  const date = new Date(valeur);
-  return Number.isNaN(date.getTime()) ? undefined : date;
-}
-
-// OpenF1 retourne +02:00:00 ; notre schema attend un nombre de minutes.
-function decalageMinutes(valeur: unknown): number {
-  const texte = String(valeur ?? '+00:00:00');
-  const match = texte.match(/^([+-]?)(\d{2}):(\d{2})(?::\d{2})?$/);
-  if (!match) throw new Error(`Décalage GMT incorrect : ${texte}`);
-  const signe = match[1] === '-' ? -1 : 1;
-  return signe * (Number(match[2]) * 60 + Number(match[3]));
-}
-
-function clePilote(nom: string): string {
-  return nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
-// Conserver les réponses originales dans des collections Bronze séparées.
-// Ces collections sont notre copie source, distincte des schémas normalisés.
-async function enregistrerBronze(nom: string, lignes: Ligne[], champCle: string) {
-  if (!ecrire || lignes.length === 0) return;
+ 
+// MongoDB : une même clé est insérée une seule fois.
+async function sauverBronze(nom: string, lignes: Donnee[], cle: (ligne: Donnee) => string | null) {
+  const uniques = new Map<string, Donnee>();
+  for (const ligne of lignes) {
+    const id = cle(ligne);
+    if (id) uniques.set(id, ligne);
+  }
+ 
+  if (!ecrire || uniques.size === 0) return uniques.size;
+ 
   const collection = mongoose.connection.collection(`bronze_openf1_${nom}`);
-  await collection.createIndex({ [champCle]: 1 }, { unique: true });
-  const operations = lignes.filter(l => l[champCle] != null).map(ligne => ({
-    updateOne: {
-      filter: { [champCle]: ligne[champCle] },
-      update: { $set: { source: 'OpenF1', endpoint: nom, donnees: ligne, collectedAt: new Date() } },
-      upsert: true,
-    },
-  }));
-  if (operations.length) await collection.bulkWrite(operations, { ordered: false });
+  await collection.createIndex({ bronzeKey: 1 }, { unique: true });
+  const valeurs = [...uniques.entries()];
+ 
+  for (let i = 0; i < valeurs.length; i += 1000) {
+    const lot = valeurs.slice(i, i + 1000);
+    await collection.bulkWrite(lot.map(([bronzeKey, donnees]) => ({
+      updateOne: {
+        filter: { bronzeKey },
+        update: { $setOnInsert: { bronzeKey, source: 'OpenF1', endpoint: nom, donnees, collectedAt: new Date() } },
+        upsert: true,
+      },
+    })), { ordered: false });
+  }
+  return uniques.size;
 }
-
-// Les données sont validées avant leur insertion dans les schémas de l'équipe.
-async function sauvegarder(model: any, cle: string, lignes: Ligne[]) {
+ 
+async function sauverModele(modele: any, cle: string, lignes: Donnee[]) {
   if (!ecrire || lignes.length === 0) return;
-  const operations = lignes.map(ligne => ({
+  await modele.bulkWrite(lignes.map(ligne => ({
     updateOne: { filter: { [cle]: ligne[cle] }, update: { $set: ligne }, upsert: true },
-  }));
-  await model.bulkWrite(operations, { ordered: false });
+  })));
 }
-
+ 
+function dateValide(texte: string): Date | null {
+  const date = new Date(texte);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+ 
+function minutesGMT(texte: string): number {
+  const match = String(texte || '+00:00:00').match(/^([+-])(\d{2}):(\d{2})/);
+  if (!match) return 0;
+  const minutes = Number(match[2]) * 60 + Number(match[3]);
+  return match[1] === '-' ? -minutes : minutes;
+}
+ 
 async function importer() {
-  console.log(`\nFormulaTrack | ${annee} | ${ecrire ? 'ÉCRITURE MONGODB' : 'TEST SANS ÉCRITURE'}`);
-  const meetings = await recuperer('meetings', { year: annee });
-  const candidats = numeroGrandPrix ? meetings.filter(m => m.meeting_key === numeroGrandPrix) : meetings;
-  const selection = toutes || numeroGrandPrix ? candidats : candidats.slice(0, 1);
-  if (selection.length === 0) throw new Error('Aucun Grand Prix trouvé pour la sélection.');
-  console.log(`${selection.length} meeting(s) sélectionné(s). Ajoute --all pour toute la saison.`);
-
+  const meetings = await demander('meetings', { year: annee });
+  const choix = meetingChoisi ? meetings.filter(m => m.meeting_key === meetingChoisi) : (tout ? meetings : meetings.slice(0, 1));
+  if (!choix.length) throw new Error('Aucun Grand Prix trouvé');
+  console.log(`${choix.length} Grand Prix sélectionné(s) - ${ecrire ? 'écriture' : 'test sans écriture'}`);
+ 
   if (!seulement || seulement === 'grandprix' || seulement === 'circuits') {
-    await enregistrerBronze('meetings', selection, 'meeting_key');
+    await sauverBronze('meetings', choix, m => m.meeting_key == null ? null : String(m.meeting_key));
   }
-
+ 
   if (!seulement || seulement === 'circuits') {
-    // Une entrée par circuit ; on prend la dernière occurrence dans l'année.
-    const uniques = new Map<number, Ligne>();
-    selection.forEach(m => uniques.set(m.circuit_key, m));
-    const circuits = [...uniques.values()].filter(m =>
-      Number.isInteger(m.circuit_key) && m.circuit_short_name && m.location && m.country_name &&
-      ['Permanent', 'Temporary - Street', 'Temporary - Road'].includes(m.circuit_type)
-    ).map(m => ({ circuitKey: m.circuit_key, shortName: m.circuit_short_name,
-      location: m.location, countryName: m.country_name, circuitType: m.circuit_type,
-      pictureUrl: m.circuit_image || undefined }));
-    await sauvegarder(Circuit, 'circuitKey', circuits);
-    console.log(`Circuits valides : ${circuits.length}`);
+    const circuits = new Map<number, Donnee>();
+    for (const m of choix) {
+      if (m.circuit_key && m.circuit_short_name && m.location && m.country_name &&
+        ['Permanent', 'Temporary - Street', 'Temporary - Road'].includes(m.circuit_type)) {
+        circuits.set(m.circuit_key, {
+          circuitKey: m.circuit_key, shortName: m.circuit_short_name,
+          location: m.location, countryName: m.country_name,
+          circuitType: m.circuit_type, pictureUrl: m.circuit_image || undefined,
+        });
+      }
+    }
+    await sauverModele(Circuit, 'circuitKey', [...circuits.values()]);
+    console.log('Circuits :', circuits.size);
   }
-
+ 
   if (!seulement || seulement === 'grandprix') {
-    const grandsPrix = selection.filter(m => m.meeting_key && m.circuit_key && dateValide(m.date_start)
-      && dateValide(m.date_end) && m.meeting_name).map(m => ({
-      meetingKey: m.meeting_key, circuitKey: m.circuit_key, year: m.year,
-      name: m.meeting_name, officialName: m.meeting_official_name,
-      dateStart: dateValide(m.date_start)!, dateEnd: dateValide(m.date_end)!,
-      gmtOffset: decalageMinutes(m.gmt_offset), isCanceled: m.is_cancelled === true,
-    }));
-    await sauvegarder(GrandPrix, 'meetingKey', grandsPrix);
-    console.log(`Grands Prix valides : ${grandsPrix.length}`);
-  }
-
-  if (!seulement || seulement === 'sessions' || seulement === 'pilotes') {
-    // Demande les sessions de toute l'année une fois, puis sélectionne les meetings choisis.
-    const allSessions = await recuperer('sessions', { year: annee });
-    const ids = new Set(selection.map(m => m.meeting_key));
-    const sessions = allSessions.filter(s => ids.has(s.meeting_key));
-    if (!seulement || seulement === 'sessions') {
-      await enregistrerBronze('sessions', sessions, 'session_key');
-      const valides = sessions.filter(s => s.session_key && s.meeting_key && s.circuit_key
-        && dateValide(s.date_start) && dateValide(s.date_end)
-        && ['Practice', 'Qualifying', 'Sprint Qualifying', 'Sprint', 'Race'].includes(s.session_type))
-        .map(s => ({ sessionKey: s.session_key, meetingKey: s.meeting_key, circuitKey: s.circuit_key,
-          year: s.year, name: s.session_name, sessionType: s.session_type,
-          startDateTime: dateValide(s.date_start)!, endDateTime: dateValide(s.date_end)!,
-          isCanceled: s.is_cancelled === true }));
-      await sauvegarder(Session, 'sessionKey', valides);
-      console.log(`Sessions : ${valides.length} normalisées / ${sessions.length} réponses source`);
+    const grandsPrix: Donnee[] = [];
+    for (const m of choix) {
+      const debut = dateValide(m.date_start);
+      const fin = dateValide(m.date_end);
+      if (!m.meeting_key || !m.circuit_key || !m.meeting_name || !debut || !fin) continue;
+      grandsPrix.push({
+        meetingKey: m.meeting_key, circuitKey: m.circuit_key, year: m.year,
+        name: m.meeting_name, officialName: m.meeting_official_name,
+        dateStart: debut, dateEnd: fin, gmtOffset: minutesGMT(m.gmt_offset),
+        isCanceled: m.is_cancelled === true,
+      });
     }
-
-    if (!seulement || seulement === 'pilotes') {
-      // OpenF1 /drivers se demande par session, pas simplement par année.
-      // Une session par Grand Prix suffit à identifier les pilotes présents.
-      const lignesPilotes: Ligne[] = [];
-      for (const meeting of selection) {
-        const duMeeting = sessions.filter(s => s.meeting_key === meeting.meeting_key);
-        const choix = duMeeting.find(s => s.session_type === 'Race') ?? duMeeting[0];
-        if (!choix) continue;
-        const pilotes = await recuperer('drivers', { session_key: choix.session_key });
-        lignesPilotes.push(...pilotes);
-        console.log(`Pilotes ${meeting.meeting_name} : ${pilotes.length}`);
-        await dormir(300);
+    await sauverModele(GrandPrix, 'meetingKey', grandsPrix);
+    console.log('Grands Prix :', grandsPrix.length);
+  }
+ 
+  // Toutes les autres données utilisent les identifiants de session.
+  if (seulement === 'grandprix' || seulement === 'circuits') return;
+  const toutesSessions = await demander('sessions', { year: annee });
+  const ids = new Set(choix.map(m => m.meeting_key));
+  const sessions = toutesSessions.filter(s => ids.has(s.meeting_key));
+ 
+  if (!seulement || seulement === 'sessions') {
+    await sauverBronze('sessions', sessions, s => s.session_key == null ? null : String(s.session_key));
+    const valides: Donnee[] = [];
+    for (const s of sessions) {
+      const debut = dateValide(s.date_start);
+      const fin = dateValide(s.date_end);
+      if (!s.session_key || !s.meeting_key || !s.circuit_key || !debut || !fin ||
+        !['Practice', 'Qualifying', 'Sprint Qualifying', 'Sprint', 'Race'].includes(s.session_type)) continue;
+      valides.push({
+        sessionKey: s.session_key, meetingKey: s.meeting_key, circuitKey: s.circuit_key,
+        year: s.year, name: s.session_name, sessionType: s.session_type,
+        startDateTime: debut, endDateTime: fin, isCanceled: s.is_cancelled === true,
+      });
+    }
+    await sauverModele(Session, 'sessionKey', valides);
+    console.log('Sessions :', valides.length);
+  }
+ 
+  if (!seulement || seulement === 'pilotes') {
+    const tousPilotes: Donnee[] = [];
+    for (const meeting of choix) {
+      const duMeeting = sessions.filter(s => s.meeting_key === meeting.meeting_key);
+      const session = duMeeting.find(s => s.session_type === 'Race') || duMeeting[0];
+      if (!session) continue;
+      const pilotes = await demander('drivers', { session_key: session.session_key });
+      tousPilotes.push(...pilotes);
+      await pause(400);
+    }
+    await sauverBronze('drivers', tousPilotes, p =>
+      p.session_key != null && p.driver_number != null ? `${p.session_key}-${p.driver_number}` : null);
+ 
+    // Conserver les saisons précédentes du pilote dans les modèles de l'équipe.
+    const pilotesUniques = new Map<string, Donnee>();
+    for (const p of tousPilotes) {
+      if (!p.full_name || !p.team_name || p.driver_number == null) continue;
+      const cle = p.full_name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      pilotesUniques.set(cle, p);
+    }
+    if (ecrire) {
+      for (const [driverKey, p] of pilotesUniques) {
+        const ancien = await Driver.findOne({ driverKey }).lean() as Donnee | null;
+        const saisons = Array.isArray(ancien?.seasons) ? [...ancien.seasons] : [];
+        const nouvelle = { year: annee, teamName: p.team_name, teamColour: p.team_colour, number: p.driver_number };
+        const index = saisons.findIndex(s => s.year === annee);
+        if (index >= 0) saisons[index] = nouvelle;
+        else saisons.push(nouvelle);
+        await Driver.updateOne({ driverKey }, { $set: {
+          driverKey, fullName: p.full_name, firstName: p.first_name,
+          lastName: p.last_name, acronym: p.name_acronym,
+          pictureUrl: p.headshot_url || undefined, seasons: saisons,
+        } }, { upsert: true });
       }
-      // Clé Bronze unique : pilote + session (pas seulement driver_number).
-      const bruts = lignesPilotes.filter(p => p.session_key && p.driver_number)
-        .map(p => ({ ...p, bronzeKey: `${p.session_key}-${p.driver_number}` }));
-      await enregistrerBronze('drivers', bruts, 'bronzeKey');
-      const parPilote = new Map<string, { base: Ligne; saisons: Map<number, Ligne> }>();
-      for (const p of lignesPilotes) {
-        if (!p.full_name || !p.driver_number || !p.team_name) continue;
-        const key = clePilote(p.full_name);
-        if (!key) continue;
-        if (!parPilote.has(key)) parPilote.set(key, { base: p, saisons: new Map() });
-        const entree = parPilote.get(key)!;
-        entree.base = p;
-        if (entree.saisons.has(annee) && entree.saisons.get(annee)?.teamName !== p.team_name) {
-          console.warn(`Attention : ${p.full_name} a changé d'équipe pendant ${annee}. Le schéma DriverSeason contient une seule équipe par année.`);
+    }
+    console.log('Pilotes :', pilotesUniques.size);
+  }
+ 
+  const mesures = ['laps', 'stints', 'position', 'car_data'];
+  const aImporter = seulement ? mesures.filter(nom => nom === seulement) : ['laps', 'stints', 'position'];
+ 
+  for (const session of sessions) {
+    for (const nom of aImporter) {
+      if (nom === 'car_data') {
+        // Téléchargement pilote par pilote, seulement pendant les courses.
+        if (session.session_type !== 'Race') continue;
+        const pilotes = await demander('drivers', { session_key: session.session_key });
+        for (const numero of new Set(pilotes.map(p => p.driver_number))) {
+          if (!Number.isInteger(numero)) continue;
+          const lignes = await demander('car_data', { session_key: session.session_key, driver_number: numero });
+          const total = await sauverBronze('car_data', lignes, l =>
+            l.driver_number != null && l.date ? `${session.session_key}-${l.driver_number}-${l.date}` : null);
+          console.log(`car_data : session ${session.session_key}, pilote ${numero} : ${total}`);
+          await pause(400);
         }
-        entree.saisons.set(annee, { year: annee, teamName: p.team_name,
-          teamColour: p.team_colour, number: p.driver_number });
-      }
-      console.log(`Pilotes uniques : ${parPilote.size}`);
-      if (ecrire) {
-        // Préserver les saisons déjà enregistrées lors de réexécutions.
-        for (const [driverKey, { base, saisons }] of parPilote) {
-          const existant = await Driver.findOne({ driverKey }).lean() as Ligne | null;
-          const anciennes = Array.isArray(existant?.seasons) ? existant.seasons : [];
-          const fusion = new Map<number, Ligne>(anciennes.map((s: Ligne) => [s.year, s]));
-          saisons.forEach((valeur, an) => fusion.set(an, valeur));
-          await Driver.updateOne({ driverKey }, { $set: {
-            driverKey, fullName: base.full_name, firstName: base.first_name,
-            lastName: base.last_name, acronym: base.name_acronym,
-            pictureUrl: base.headshot_url || undefined, seasons: [...fusion.values()],
-          } }, { upsert: true });
-        }
+      } else {
+        const lignes = await demander(nom, { session_key: session.session_key });
+        const champ = nom === 'laps' ? 'lap_number' : nom === 'stints' ? 'stint_number' : 'date';
+        const total = await sauverBronze(nom, lignes, l =>
+          l.driver_number != null && l[champ] != null ? `${session.session_key}-${l.driver_number}-${l[champ]}` : null);
+        console.log(`${nom} : session ${session.session_key} : ${total}`);
+        await pause(400);
       }
     }
   }
-  console.log(ecrire ? '\nIngestion terminée. Vérifie les collections dans Atlas.' : '\nTest terminé. Rien n’a été écrit.');
+  console.log(ecrire ? 'Ingestion terminée.' : 'Test terminé. Aucune écriture MongoDB.');
 }
-
+ 
 async function main() {
   try {
-    // En mode test, aucune connexion MongoDB n'est nécessaire.
     if (ecrire) await databaseConnection();
     await importer();
   } catch (erreur) {
-    console.error('Erreur :', erreur);
+    console.error('Erreur pendant l’ingestion :', erreur);
     process.exitCode = 1;
   } finally {
     if (ecrire) await mongoose.disconnect();
   }
 }
+ 
 main();
