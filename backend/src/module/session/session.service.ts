@@ -63,7 +63,7 @@ export class SessionService {
 
   }
 
-  getResultForDriverBysessionKey(sessionKeySession: number, driverKey: number){
+  getResultForDriverBysessionKey(sessionKey: number, driverKey: string){
 
   }
 
@@ -71,7 +71,7 @@ export class SessionService {
 
   }
 
-  getLapTelemetryForOneDriver(sessionKeySession: number, driverKey: number, lapNumber: number){
+  getLapTelemetryForOneDriver(sessionKey: number, driverKey: string, lapNumber: number){
 
   }
 

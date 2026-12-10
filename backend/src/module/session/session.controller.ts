@@ -38,7 +38,7 @@ export class SessionController {
   }
 
   @Get(':sessionKey/resultats/:driverKey')
-  getResultForDriver( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey', ParseIntPipe) driverKey: number,) {
+  getResultForDriver( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey') driverKey: string,) {
     return this.sessionService.getResultForDriver(sessionKey, driverKey);
   }
 
@@ -48,12 +48,12 @@ export class SessionController {
   }
 
   @Get(':sessionKey/tours/:driverKey/:lapNumber')
-  getOneLap( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey', ParseIntPipe) driverKey: number, @Param('lapNumber', ParseIntPipe) lapNumber: number) {
+  getOneLap( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey') driverKey: string, @Param('lapNumber', ParseIntPipe) lapNumber: number) {
     return this.sessionService.getOneLap(sessionKey, driverKey, lapNumber);
   }
 
   @Get(':sessionKey/tours/:driverKey/:lapNumber/telemetrie')
-  getLapTelemetry( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey', ParseIntPipe) driverKey: number, @Param('lapNumber', ParseIntPipe) lapNumber: number) {
+  getLapTelemetry( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey') driverKey: string, @Param('lapNumber', ParseIntPipe) lapNumber: number) {
     return this.sessionService.getLapTelemetry(sessionKey, driverKey, lapNumber);
   }
 
