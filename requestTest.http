@@ -1,0 +1,131 @@
+#------------------------Auth Controller--------------------------
+### Inscription (Signup)
+POST http://localhost:3001/api/auth/signup
+Content-Type: application/json
+
+{
+  "name": "test",
+  "email": "test@formulatrack.com",
+  "password": "1234!"
+}
+
+### Connexion (Signin)
+POST http://localhost:3001/api/auth/signin
+Content-Type: application/json
+
+{
+  "email": "test@formulatrack.com",
+  "password": "1234!"
+}
+
+### Whoami
+GET http://localhost:3001/api/auth/whoami
+Authorization: Bearer <JWT token>
+
+#------------------ User Controller -------------------------
+
+### Créer un utilisateur
+POST http://localhost:3001/api/user
+Content-Type: application/json
+
+{
+  "name": "test",
+  "email": "test@formulatrack.com",
+  "passwordHash": "Password123!"
+}
+
+### Récupérer tous les utilisateurs
+GET http://localhost:3001/api/user
+Authorization: Bearer <JWT token>
+
+### Récupérer un utilisateur par ID
+GET http://localhost:3001/api/user/<id>
+
+### Modifier un utilisateur
+PATCH http://localhost:3001/api/user/<id>
+Content-Type: application/json
+
+{
+  "name": "test_mod"
+}
+
+### Supprimer un utilisateur
+DELETE http://localhost:3001/api/user/6b11cdd194b46d013495d4ac
+
+
+#------------------ Tests validation -------------------------
+
+### 1. Signup normal (doit donner 201)
+POST http://localhost:3001/api/auth/signup
+Content-Type: application/json
+
+{
+  "name": "demo",
+  "email": "demo@formulatrack.com",
+  "password": "Password123!"
+}
+
+### 2. Signup avec un champ interdit "role" (doit donner 400)
+POST http://localhost:3001/api/auth/signup
+Content-Type: application/json
+
+{
+  "name": "pirate",
+  "email": "pirate@formulatrack.com",
+  "password": "Password123!",
+  "role": "admin"
+}
+
+### 3. Signin pour récupérer le token
+POST http://localhost:3001/api/auth/signin
+Content-Type: application/json
+
+{
+  "email": "demo@formulatrack.com",
+  "password": "Password123!"
+}
+
+### 4. Whoami pour récupérer l'id (le champ "sub")
+GET http://localhost:3001/api/auth/whoami
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjFhYzkxYzE1YzJmMTEwNDE3YWM0OGEiLCJuYW1lIjoiZGVtbyIsImVtYWlsIjoiZGVtb0Bmb3JtdWxhdHJhY2suY29tIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY5MTc1NDgsImV4cCI6MTc5NzUyMjM0OH0.50PL6UF2vi1AFT2wpKclDa_ruljgEdZpk8jNyxvnAsk
+
+### 5. PATCH avec un courriel invalide (doit donner 400)
+PATCH http://localhost:3001/api/user/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjFhYzkxYzE1YzJmMTEwNDE3YWM0OGEiLCJuYW1lIjoiZGVtbyIsImVtYWlsIjoiZGVtb0Bmb3JtdWxhdHJhY2suY29tIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY5MTc1NDgsImV4cCI6MTc5NzUyMjM0OH0.50PL6UF2vi1AFT2wpKclDa_ruljgEdZpk8jNyxvnAsk
+Content-Type: application/json
+
+{
+  "email": "pasuncourriel"
+}
+
+### 6. PATCH avec un champ interdit passwordHash (doit donner 400)
+PATCH http://localhost:3001/api/user/<colle_le_sub_ici>
+Content-Type: application/json
+
+{
+  "passwordHash": "hack"
+}
+
+### 7. PATCH valide (doit donner 200)
+PATCH http://localhost:3001/api/user/<colle_le_sub_ici>
+Content-Type: application/json
+
+{
+  "name": "demo_modifie"
+}
+
+### 8. GET /user sans token (doit donner 401)
+GET http://localhost:3001/api/user
+
+
+
+### Ajouter une course (201)
+POST http://localhost:3001/api/v1/user/me/favoris/courses/9158
+Authorization: Bearer <token>
+
+### sessionKey pas un nombre (400)
+POST http://localhost:3001/api/v1/user/me/favoris/courses/abc
+Authorization: Bearer <token>
+
+### Retirer la course (200)
+DELETE http://localhost:3001/api/v1/user/me/favoris/courses/9158
+Authorization: Bearer <token>
