@@ -115,3 +115,17 @@ Content-Type: application/json
 
 ### 8. GET /user sans token (doit donner 401)
 GET http://localhost:3001/api/user
+
+
+
+### Ajouter une course (201)
+POST http://localhost:3001/api/v1/user/me/favoris/courses/9158
+Authorization: Bearer <token>
+
+### sessionKey pas un nombre (400)
+POST http://localhost:3001/api/v1/user/me/favoris/courses/abc
+Authorization: Bearer <token>
+
+### Retirer la course (200)
+DELETE http://localhost:3001/api/v1/user/me/favoris/courses/9158
+Authorization: Bearer <token>

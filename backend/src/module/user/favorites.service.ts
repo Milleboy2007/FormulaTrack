@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, UpdateQuery } from 'mongoose';
 import { User } from './entities/user.schema.js';
 
-const FAVORITE_FIELDS = 'favoriteDriverKeys favoriteCircuitKeys';
+const FAVORITE_FIELDS = 'favoriteDriverKeys favoriteCircuitKeys favoriteSessionKeys';
 
 @Injectable()
 export class FavoritesService {
@@ -31,6 +31,16 @@ export class FavoritesService {
     return this.update(userId, { $pull: { favoriteCircuitKeys: circuitKey } });
   }
 
+    addRace(userId: string, sessionKey: number) {
+    return this.update(userId, { $addToSet: { favoriteSessionKeys: sessionKey } });
+  }
+
+  removeRace(userId: string, sessionKey: number) {
+    return this.update(userId, { $pull: { favoriteSessionKeys: sessionKey } });
+  }
+
+
+
   private async update(userId: string, operation: UpdateQuery<User>) {
     const user = await this.userModel
       .findByIdAndUpdate(userId, operation, { returnDocument: 'after' })
@@ -44,6 +54,7 @@ export class FavoritesService {
     return {
       pilotes: user.favoriteDriverKeys,
       circuits: user.favoriteCircuitKeys,
+      courses: user.favoriteSessionKeys,
     };
   }
 }
