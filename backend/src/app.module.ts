@@ -23,6 +23,7 @@ import { AuthModule } from './module/auth/auth.module.js';
         PORT: Joi.number().default(3001),
         JWT_SECRET: Joi.string().required(),
         JWT_EXPIRES_IN: Joi.string().default('7d'),
+        CORS_ORIGIN: Joi.string().uri().default('http://localhost:5173'),
       }),
     }),
     MongooseModule.forRootAsync({
@@ -32,7 +33,7 @@ import { AuthModule } from './module/auth/auth.module.js';
         uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
+    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
