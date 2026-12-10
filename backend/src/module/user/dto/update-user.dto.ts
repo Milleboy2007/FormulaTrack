@@ -1,11 +1,13 @@
-import { PartialType } from '@nestjs/swagger';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { CreateUserDto } from './create-user.dto.js';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
-      name: string;
-      email: string;
-      passwordHash: string;
-      // A VOIR SWAGGER
+      @ApiProperty({
+            example: ''
+      })
       favoriteDriverKeys: string[];
+      @ApiProperty({
+            example: ''
+      })
       favoriteCircuitKeys: number[];
 }
