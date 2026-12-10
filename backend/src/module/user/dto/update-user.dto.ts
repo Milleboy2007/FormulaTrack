@@ -1,11 +1,11 @@
-import { PartialType } from '@nestjs/swagger';
-import { CreateUserDto } from './create-user.dto.js';
+import { IsEmail, IsOptional, IsString } from 'class-validator';
 
-export class UpdateUserDto extends PartialType(CreateUserDto) {
-      name: string;
-      email: string;
-      passwordHash: string;
-      // A VOIR SWAGGER
-      favoriteDriverKeys: string[];
-      favoriteCircuitKeys: number[];
+export class UpdateUserDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsEmail()
+  email?: string;
 }
