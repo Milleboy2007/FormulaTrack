@@ -1,11 +1,13 @@
-import { IsEmail, IsOptional, IsString } from 'class-validator';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
+import { CreateUserDto } from './create-user.dto.js';
 
-export class UpdateUserDto {
-  @IsOptional()
-  @IsString()
-  name?: string;
-
-  @IsOptional()
-  @IsEmail()
-  email?: string;
+export class UpdateUserDto extends PartialType(CreateUserDto) {
+      @ApiProperty({
+            example: ''
+      })
+      favoriteDriverKeys: string[];
+      @ApiProperty({
+            example: ''
+      })
+      favoriteCircuitKeys: number[];
 }
