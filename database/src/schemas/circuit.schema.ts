@@ -6,7 +6,7 @@ export class Circuit extends Document {
   @Prop({ type: Number, required: true, unique: true })
   circuitKey: number;
 
-  @Prop({ type: Number, required: true })
+  @Prop({ type: String, required: true })
   shortName: string;
 
   @Prop({ type: String, required: true })

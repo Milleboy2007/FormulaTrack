@@ -21,11 +21,20 @@ export class Lap extends Document {
   @Prop({ type: Number, required: false })
   lapTime?: number; // en secondes
 
+  @Prop({ type: Number, required: true})
+  stSpeed: number; //speed de l'auto à la speedtrap
+
+  @Prop({ type: Number, required: false })
+  topSpeed?:number; // km/h
+
   @Prop({ type: [Number], default: undefined })
   sectors?: number[]; // en secondes, 3 secteurs/tour
 
   @Prop({ type: Boolean, default: false })
-  isPitOutLap: boolean; // c'est tu le lap après un pit stop
+  isPitOutLap: boolean; // le lap après un pit stop
+
+  @Prop({ type: Boolean, default: false})
+  isCleanLap: boolean // un lap sans event ou problèmes; basically un lap normal
 
   @Prop({ type: Number, required: false })
   intermediateSpeed1?: number; // en km/h, vitesse à laquelle un driver sort du secteur 1 (y en à pas pour secteur 3)

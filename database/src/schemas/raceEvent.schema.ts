@@ -9,7 +9,7 @@ export class RaceEvent extends Document {
   @Prop({ type: Number, required: true })
   sessionKey: number;
 
-  @Prop({ type: String, enum: ['Pit', 'Overtake', 'RaceControl'], required: true })
+  @Prop({ type: String, enum: ['Pit', 'RaceControl'], required: true })
   type: string;
 
   @Prop({ type: Date, required: true })
@@ -27,16 +27,6 @@ export class RaceEvent extends Document {
 
   @Prop({ type: Number }) // secondes en arrêt, dispo seulement depuis le GP des États-Unis 2024 (so plus vieux ont pas)
   stopDuration?: number;
-
-  // info overtake
-  @Prop({ type: String }) // le pilote dépassé (driverKey = celui qui dépasse)
-  overtakenDriverKey?: string;
-
-  @Prop({ type: Number }) // position du pilote qui dépasse après l'overtake
-  newPosition?: number;
-
-  @Prop({ type: Number }) // calculé plus tard (à partir de location + virages), pas fourni par l'API
-  cornerNumber?: number;
 
   // info raceControl
   @Prop({ type: String }) // 'Flag', 'SafetyCar', etc. (catégorie de l'API)
