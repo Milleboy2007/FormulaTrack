@@ -12,8 +12,8 @@ export class Lap extends Document {
   @Prop({ type: String, required: true })
   driverKey: string;
 
-  @Prop({ type: Number, required: true })
-  circuitKey: number;
+  @Prop({ type: Number, required: false })
+  circuitKey?: number; //si tu l'a pas, tu peux la get from Session.circuitKey
 
   @Prop({ type: Number, required: true })
   lapNumber: number;

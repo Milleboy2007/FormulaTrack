@@ -4,10 +4,10 @@ import { Document } from 'mongoose';
 @Schema({ timestamps: true })
 export class Result extends Document {
   @Prop({ type: Number, required: true })
-  meetingKey: number;
-
-  @Prop({ type: Number, required: true })
   sessionKey: number;
+  
+  @Prop({ type: Number, required: false })
+  meetingKey?: number; //si tu l'a pas, tu peux utiliser Session.meetingKey 
 
   @Prop({ type: String, required: true })
   driverKey: string;
