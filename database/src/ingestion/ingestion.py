@@ -85,22 +85,22 @@ def fetchBronze(endpoint, session_key):
     putDataInDb("bronze_openf1_" + endpoint, rows, BRONZE_KEYS[endpoint], insert_only=True)
     return rows
 
-def saveDriver(raw, year):
+def saveDriver(data, year):
     col = db[SILVER["driver"]]
-    base = cleanup_driver(raw)
+    base = cleanup_driver(data)
     key = base["driverKey"]
-    season = cleanup_season(raw, year)
+    season = cleanup_season(data, year)
     col.update_one({"driverKey": key}, {"$set": base, "$setOnInsert": {"seasons": []}}, upsert=True)
     # si la saison existe déjà on la remplace, sinon on l'ajoute (pas de doublon)
     r = col.update_one({"driverKey": key, "seasons.year": year}, {"$set": {"seasons.$": season}})
     if r.matched_count == 0:
         col.update_one({"driverKey": key}, {"$push": {"seasons": season}})
 
-def ingestSession(s):
-    session_key = s["session_key"]
-    meeting_key = s["meeting_key"]
-    circuit_key = s["circuit_key"]
-    year = s["year"]
+def ingestSession(session):
+    session_key = session["session_key"]
+    meeting_key = session["meeting_key"]
+    circuit_key = session["circuit_key"]
+    year = session["year"]
 
     # les pilotes first
     drivers = fetchBronze("drivers", session_key)
@@ -139,7 +139,7 @@ def ingestSession(s):
         if driver_number not in best_laps or lap_time < best_laps[driver_number]:
             best_laps[driver_number] = lap_time
 
-    # silver : on transforme avec cleanup_* puis on sauvegarde
+    # on utilise les cleanup et on sauvegarde pr silver
     putDataInDb(SILVER["lap"], cleanup_laps(laps, driver_map, stints, pit_laps, circuit_key),
                 ["sessionKey", "driverKey", "lapNumber"])
     putDataInDb(SILVER["weather"], cleanup_weather(weather), ["sessionKey", "date"])
@@ -180,7 +180,7 @@ def ingestYear(year):
         try:
             ingestSession(s)
             print(str(year) + " - session " + str(s["session_key"]) + " OK")
-        except Exception as e:  # une session qui plante ne bloque pas les autres
+        except Exception as e:  # une session qui plante bloque pas les autres
             print(str(year) + " - session " + str(s["session_key"]) + " ÉCHEC : " + str(e))
 
 
