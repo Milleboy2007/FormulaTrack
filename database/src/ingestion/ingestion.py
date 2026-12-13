@@ -185,7 +185,7 @@ def ingestYear(year):
 
 
 if __name__ == "__main__":
-    years = sys.argv[1:]  # ex : python ingest.py 2024 2025
+    years = sys.argv[1:]  # ex : python ingestion.py 2024 2025
     if not years:
         years = ["2025"]
     for y in years:
