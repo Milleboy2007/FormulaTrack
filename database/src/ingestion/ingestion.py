@@ -29,9 +29,8 @@ SILVER = {
     "event": "raceevents",
 }
 
-
 # utilise la db dans l'URI
-client = MongoClient(os.environ["DATABASE_URI"])
+client = MongoClient(os.environ["MONGODB_URI"])
 db = client.get_default_database()
 
 def getData(endpoint, params=None):
