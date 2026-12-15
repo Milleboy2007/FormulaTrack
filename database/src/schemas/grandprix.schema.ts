@@ -24,9 +24,6 @@ export class GrandPrix extends Document {
   @Prop({ type: Date, required: true })
   dateEnd: Date;
 
-  @Prop({ type: Number, required: true }) // offset de l'heure du circuit (GMT), pour afficher les horaires en heure locale du circuit, so genre GP de mtl va show le starting time de mtl, pas celui du uk par exemple
-  gmtOffset: number;
-
   @Prop({ type: Boolean, default: false })
   isCanceled: boolean;
 }
