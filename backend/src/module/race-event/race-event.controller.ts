@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { RaceEventService } from './race-event.service';
-import { CreateRaceEventDto } from './dto/create-race-event.dto';
-import { UpdateRaceEventDto } from './dto/update-race-event.dto';
+import { RaceEventService } from './race-event.service.js';
+import { CreateRaceEventDto } from './dto/create-race-event.dto.js';
+import { UpdateRaceEventDto } from './dto/update-race-event.dto.js';
 
 @Controller('race-event')
 export class RaceEventController {

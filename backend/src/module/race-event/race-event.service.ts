@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CreateRaceEventDto } from './dto/create-race-event.dto';
-import { UpdateRaceEventDto } from './dto/update-race-event.dto';
+import { CreateRaceEventDto } from './dto/create-race-event.dto.js';
+import { UpdateRaceEventDto } from './dto/update-race-event.dto.js';
 
 @Injectable()
 export class RaceEventService {
