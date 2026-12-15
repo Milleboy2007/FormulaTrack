@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CreateResultDto } from './dto/create-result.dto';
-import { UpdateResultDto } from './dto/update-result.dto';
+import { CreateResultDto } from './dto/create-result.dto.js';
+import { UpdateResultDto } from './dto/update-result.dto.js';
 
 @Injectable()
 export class ResultService {

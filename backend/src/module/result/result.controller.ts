@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { ResultService } from './result.service';
-import { CreateResultDto } from './dto/create-result.dto';
-import { UpdateResultDto } from './dto/update-result.dto';
+import { ResultService } from './result.service.js';
+import { CreateResultDto } from './dto/create-result.dto.js';
+import { UpdateResultDto } from './dto/update-result.dto.js';
 
 @Controller('result')
 export class ResultController {

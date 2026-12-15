@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ResultService } from './result.service';
-import { ResultController } from './result.controller';
+import { ResultService } from './result.service.js';
+import { ResultController } from './result.controller.js';
 
 @Module({
   controllers: [ResultController],
