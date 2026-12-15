@@ -6,7 +6,6 @@ import {
 } from 'class-validator';
 import { CornerDirection } from '../../../enums/corner-direction.enum.js';
 
-
 export class CornerDto {
     @IsInt() 
     @Min(1)
@@ -49,7 +48,7 @@ export class OutlineDto {
     y: number[];
 }
 
-export class LayoutDto {
+export class CreateLayoutDto {
     @IsInt() 
     @Min(2023)
     @ApiProperty({ description: 'Année du tracé', example: 2025 })

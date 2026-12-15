@@ -54,4 +54,4 @@ export class Session extends Document {
 export const SessionSchema = SchemaFactory.createForClass(Session);
 
 SessionSchema.index({ meetingKey: 1 }); // sessions par grand prix
-SessionSchema.index({ circuitKey: 1, type: 1 }); // sessions par type, par circuit
+SessionSchema.index({ circuitKey: 1, sessionType: 1 }); // sessions par type, par circuit
