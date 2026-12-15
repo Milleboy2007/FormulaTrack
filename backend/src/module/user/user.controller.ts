@@ -8,7 +8,6 @@ import { AuthGuard } from '../../guard/auth.guard.js';
 
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
-
 @UseGuards(AuthGuard)
 @ApiTags('User')
 @Controller({ path: 'user', version: '1' })

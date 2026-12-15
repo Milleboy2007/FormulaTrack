@@ -49,3 +49,6 @@ Thumbs.db
 # temp directory
 .temp
 .tmp
+
+# logs
+/logs

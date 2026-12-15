@@ -1,6 +1,6 @@
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import Joi from 'joi';
@@ -12,8 +12,8 @@ import { UserModule } from './module/user/user.module.js';
 import { TrackModule } from './module/track/track.module.js';
 import { RaceModule } from './module/race/race.module.js';
 import { AuthModule } from './module/auth/auth.module.js';
-import { GrandPrixModule } from './module/grand-prix/grand-prix.module.js';
 import { LapModule } from './module/lap/lap.module.js';
+import { LoggerMiddleware } from './middleware/logger.middleware.js';
 
 @Module({
   imports: [
@@ -40,4 +40,8 @@ import { LapModule } from './module/lap/lap.module.js';
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LoggerMiddleware).forRoutes('*')
+  }
+}

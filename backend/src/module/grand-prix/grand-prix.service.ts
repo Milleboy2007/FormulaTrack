@@ -1,26 +1,36 @@
-import { Injectable } from '@nestjs/common';
-import { CreateGrandPrixDto } from './dto/create-grand-prix.dto.js';
-import { UpdateGrandPrixDto } from './dto/update-grand-prix.dto.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class GrandPrixService {
-  create(createGrandPrixDto: CreateGrandPrixDto) {
-    return 'This action adds a new grandPrix';
+  async findAll(year?: number) {
+    // Remplace ceci par ton appel API / requête DB filtrée par `year` si fourni
+    return {
+      year: year ?? null,
+      items: [],
+    };
   }
 
-  findAll() {
-    return `This action returns all grandPrix`;
+  async findOne(meetingKey: number) {
+    // Remplace ceci par la récupération du GP correspondant à `meetingKey`
+    if (!meetingKey) {
+      throw new NotFoundException(`Grand Prix ${meetingKey} introuvable`);
+    }
+    return { meetingKey };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} grandPrix`;
+  async findSessions(meetingKey: number) {
+    // Remplace ceci par la récupération des sessions associées à `meetingKey`
+    return {
+      meetingKey,
+      sessions: [],
+    };
   }
 
-  update(id: number, updateGrandPrixDto: UpdateGrandPrixDto) {
-    return `This action updates a #${id} grandPrix`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} grandPrix`;
+  async findResume(meetingKey: number) {
+    // Remplace ceci par la récupération du résumé de course pour `meetingKey`
+    return {
+      meetingKey,
+      resume: null,
+    };
   }
 }
