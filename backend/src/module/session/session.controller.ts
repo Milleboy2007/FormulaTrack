@@ -1,9 +1,11 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe} from '@nestjs/common';
-import { SessionService } from './session.service';
-import { CreateSessionDto } from './dto/create-session.dto';
-import { UpdateSessionDto } from './dto/update-session.dto';
+import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { SessionService } from './session.service.js';
+import { CreateSessionDto } from './dto/create-session.dto.js';
+import { UpdateSessionDto } from './dto/update-session.dto.js';
 
-@Controller('sessions')
+@ApiTags('Sessions')
+@Controller({path: 'sessions', version: '1'})
 export class SessionController {
   constructor(private readonly sessionService: SessionService) {}
 
@@ -13,7 +15,9 @@ export class SessionController {
   }
 
   @Get()
-  findAll( @Query('circuitKey') circuitKey?: string, @Query('type') type?: string,) {
+  @ApiQuery({ name: 'circuitKey', required: false, type: Number })
+  @ApiQuery({ name: 'type', required: false, type: String })
+  findAll( @Query('circuitKey') circuitKey?: string, @Query('type') type?: string) {
     return this.sessionService.findAll( circuitKey ? Number(circuitKey) : undefined, type);
   }
 
@@ -32,19 +36,10 @@ export class SessionController {
     return this.sessionService.remove(sessionKey);
   }
 
-  @Get(':sessionKey/resultats')
-  getResultsBySessionKey(@Param('sessionKey', ParseIntPipe) sessionKey: number) {
-    return this.sessionService.getResultsBySessionKey(sessionKey);
-  }
-
-  @Get(':sessionKey/resultats/:driverKey')
-  getResultForDriver( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey') driverKey: string,) {
-    return this.sessionService.getResultForDriver(sessionKey, driverKey);
-  }
-
   @Get(':sessionKey/tours')
+  @ApiQuery({ name: 'driverKey', required: false, type: String })
   getSessionLaps( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('driverKey') driverKey?: string) {
-    return this.sessionService.getSessionLaps( sessionKey, driverKey ? Number(driverKey) : undefined);
+    return this.sessionService.getSessionLap(sessionKey, driverKey);
   }
 
   @Get(':sessionKey/tours/:driverKey/:lapNumber')
@@ -54,12 +49,14 @@ export class SessionController {
 
   @Get(':sessionKey/tours/:driverKey/:lapNumber/telemetrie')
   getLapTelemetry( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey') driverKey: string, @Param('lapNumber', ParseIntPipe) lapNumber: number) {
-    return this.sessionService.getLapTelemetry(sessionKey, driverKey, lapNumber);
+    return this.sessionService.getLapTelemetryForOneDriver( sessionKey, driverKey, lapNumber);
   }
 
   @Get(':sessionKey/evenements')
+  @ApiQuery({ name: 'type', required: false, enum: ['Pit', 'Overtake', 'RaceControl']})
+  @ApiQuery({ name: 'driverKey', required: false, type: String })
   getRaceEvents( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('type') type?: 'Pit' | 'Overtake' | 'RaceControl', @Query('driverKey') driverKey?: string) {
-    return this.sessionService.getRaceEvents( sessionKey, type, driverKey ? Number(driverKey) : undefined);
+    return this.sessionService.getRaceEvent(sessionKey, type, driverKey);
   }
 
   @Get(':sessionKey/resume')
@@ -68,12 +65,16 @@ export class SessionController {
   }
 
   @Get(':sessionKey/virages/:cornerNumber/stats')
+  @ApiQuery({ name: 'cleanOnly', required: false, type: Boolean })
   getCornerStats( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('cornerNumber', ParseIntPipe) cornerNumber: number, @Query('cleanOnly') cleanOnly?: string) {
     return this.sessionService.getCornerStats( sessionKey, cornerNumber, cleanOnly === 'true');
   }
 
   @Get(':sessionKey/comparaison')
+  @ApiQuery({ name: 'pilote1', required: false, type: String })
+  @ApiQuery({ name: 'pilote2', required: false, type: String })
+  @ApiQuery({ name: 'lap', required: false, type: Number })
   getDriversComparison( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('pilote1') pilote1?: string, @Query('pilote2') pilote2?: string, @Query('lap') lap?: string) {
-    return this.sessionService.getDriversComparison( sessionKey, pilote1 ? Number(pilote1) : undefined, pilote2 ? Number(pilote2) : undefined, lap ? Number(lap) : undefined);
+    return this.sessionService.getComparisonOfTwoDriver( sessionKey, pilote1, pilote2, lap ? Number(lap) : undefined);
   }
 }

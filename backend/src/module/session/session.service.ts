@@ -1,89 +1,86 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateSessionDto } from './dto/create-session.dto';
-import { UpdateSessionDto } from './dto/update-session.dto';
+import { Injectable, NotFoundException, ConflictException} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { CreateSessionDto } from './dto/create-session.dto.js';
+import { UpdateSessionDto } from './dto/update-session.dto.js';
 import { Session } from './entities/session.schema.js';
-import { InjectModel, Model } from '@nestjs/mongoose';
 
 @Injectable()
 export class SessionService {
-
   constructor(
     @InjectModel(Session.name) private readonly sessionModel: Model<Session>
-  ){}
+  ) {}
 
   async create(createSessionDto: CreateSessionDto) {
-    try{
+    try {
       return await this.sessionModel.create(createSessionDto);
-    }catch(e){
+    } catch (e: any) {
+      if (e.code === 11000) throw new ConflictException(`Une session avec la clé #${createSessionDto.sessionKey} existe déjà`);
       throw e;
     }
   }
 
-  async findAll() {
-    const allSession = await this.sessionModel.find();
+  async findAll(circuitKey?: number, type?: string) {
+    const filter: Record<string, any> = {};
+    if (circuitKey !== undefined) filter.circuitKey = circuitKey;
+    if (type) filter.sessionType = type;
 
-    if(allSession.length == 0) throw new NotFoundException("Aucune session trouver");
-
-    return allSession;
+    return this.sessionModel.find(filter).sort({ startDateTime: 1 }).exec();
   }
 
   async findOne(sessionKey: number) {
-    const session = await this.sessionModel.findOne({sessionKey}).exec();
+    const session = await this.sessionModel.findOne({ sessionKey }).exec();
 
-    if(!session) throw new NotFoundException(`Aucune #${sessionKey} introuvable`);
+    if (!session) throw new NotFoundException(`Session #${sessionKey} introuvable`);
 
     return session;
   }
 
   async update(sessionKey: number, updateSessionDto: UpdateSessionDto) {
-    try{
-      const updateSession = await this.sessionModel.findOneAndUpdate(
-        {sessionKey},
-        {$set: updateSessionDto},
-        {returnDocument: 'after'}
-      ).exec()
+    const updatedSession = await this.sessionModel.findOneAndUpdate(
+                                                    { sessionKey },
+                                                    { $set: updateSessionDto },
+                                                    { new: true }
+                                                  ).exec();
 
-      if(!updateSessionDto) throw new NotFoundException(`Aucune session trouver pour la key ${sessionKey}`)
+    if (!updatedSession) throw new NotFoundException(`Aucune session trouvée pour la clé #${sessionKey}`);
 
-        return updateSession;
-    }catch(e){
-      throw e;
-    }
+    return updatedSession;
   }
 
-  remove(sessionKey: number) {
-    const deleted = this.sessionModel.findOneAndDelete({sessionKey}).exec();
+  async remove(sessionKey: number) {
+    const deleted = await this.sessionModel.findOneAndDelete({ sessionKey }).exec();
 
-    if(!deleted) throw new NotFoundException(`Session #${sessionKey} introuvable`);
+    if (!deleted) throw new NotFoundException(`Session #${sessionKey} introuvable`);
 
     return deleted;
   }
 
-  getResultBysessionKey(sessionKey: number){
+  getSessionLap(sessionKey: number, driverKey?: string) {
 
   }
 
-  getResultForDriverBysessionKey(sessionKey: number, driverKey: string){
+  getOneLap(sessionKey: number, driverKey: string, lapNumber: number) {
 
   }
 
-  getSessionLap(sessionKey: number){
+  getLapTelemetryForOneDriver( sessionKey: number, driverKey: string, lapNumber: number) {
 
   }
 
-  getLapTelemetryForOneDriver(sessionKey: number, driverKey: string, lapNumber: number){
+  getRaceEvent( sessionKey: number, type?: 'Pit' | 'Overtake' | 'RaceControl', driverKey?: string) {
 
   }
 
-  getRaceEvent(sessionKey: number){
+  getRaceSummary(sessionKey: number) {
 
   }
 
-  getRaceSummary(sessionKey: number){
+  getCornerStats( sessionKey: number, cornerNumber: number, cleanOnly?: boolean) {
 
   }
 
-  getComparisonOfTwoDriver(sessionKey: number){
+  getComparisonOfTwoDriver( sessionKey: number, pilote1?: string, pilote2?: string, lap?: number) {
 
   }
 }

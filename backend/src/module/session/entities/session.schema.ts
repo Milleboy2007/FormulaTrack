@@ -31,11 +31,7 @@ export class Session extends Document {
   @Prop({ type: String, required: true })
   name: string;
 
-  @Prop({
-    type: String,
-    enum: ['Practice', 'Qualifying', 'Sprint Qualifying', 'Sprint', 'Race'],
-    required: true,
-  })
+  @Prop({ type: String, enum: ['Practice', 'Qualifying', 'Sprint Qualifying', 'Sprint', 'Race'], required: true})
   sessionType: string;
 
   @Prop({ type: Date, required: true })
@@ -54,4 +50,4 @@ export class Session extends Document {
 export const SessionSchema = SchemaFactory.createForClass(Session);
 
 SessionSchema.index({ meetingKey: 1 }); // sessions par grand prix
-SessionSchema.index({ circuitKey: 1, type: 1 }); // sessions par type, par circuit
+SessionSchema.index({ circuitKey: 1, sessionType: 1 }); // sessions par type, par circuit
