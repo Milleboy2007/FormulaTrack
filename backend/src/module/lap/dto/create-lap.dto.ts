@@ -19,10 +19,11 @@ export class CreateLapDto {
     @ApiProperty({ description: 'Clé du pilote', example: 'charles-leclerc' })
     driverKey: string;
 
+    @IsOptional()
     @IsInt() 
     @Min(1)
-    @ApiProperty({ description: 'Identifiant du circuit', example: 7 })
-    circuitKey: number;
+    @ApiProperty({ description: 'Identifiant du circuit', example: 7, required: false })
+    circuitKey?: number;
 
     @IsInt() 
     @Min(1)
@@ -35,6 +36,17 @@ export class CreateLapDto {
     @ApiProperty({ description: 'Temps au tour (secondes)', example: 106.512, required: false })
     lapTime?: number;
 
+    @IsNumber()
+    @Min(0)
+    @ApiProperty({ description: 'Vitesse au speed trap (km/h)', example: 312.4 })
+    stSpeed: number;
+
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    @ApiProperty({ description: 'Vitesse maximale du tour (km/h)', example: 328.1, required: false })
+    topSpeed?: number;
+
     @IsOptional() 
     @IsArray() 
     @ArrayMaxSize(3) 
@@ -45,6 +57,11 @@ export class CreateLapDto {
     @IsBoolean()
     @ApiProperty({ description: 'Tour de sortie des stands', example: false })
     isPitOutLap: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    @ApiProperty({ description: 'Tour normal, sans incident', example: true, required: false })
+    isCleanLap?: boolean;
 
     @IsOptional() 
     @IsNumber() 
