@@ -3,13 +3,42 @@ import { UserService } from './user.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { AdminGuard } from '../../guard/admin.guard.js';
-import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse, ApiBody } from '@nestjs/swagger';
 import { AuthGuard } from '../../guard/auth.guard.js';
+import { CurrentUser } from './decorators/current-user.dto.js';
 
 @ApiTags('User')
 @Controller({ path: 'user', version: '1' })
 export class UserController {
   constructor(private readonly userService: UserService) {}
+
+  @ApiOperation({summary: 'Récupérer le profil de l’utilisateur connecté', description:'Retourne les informations complètes du compte associé au token JWT actuel.'})
+  @ApiOkResponse({ description: 'Profil de l’utilisateur récupéré avec succès.' })
+  @ApiUnauthorizedResponse({ description: 'Token JWT manquant, invalide ou expiré.' })
+  @ApiNotFoundResponse({ description: 'Utilisateur introuvable en base de données.' })
+  @Get('me')
+  getMe(@CurrentUser('sub') user_sub: string){
+    return this.userService.findOne(user_sub);
+  }
+
+  @ApiOperation({summary: 'Modifier le profil de l’utilisateur connecté', description: 'Met à jour partiellement les informations du compte de l’utilisateur authentifié.'})
+  @ApiBody({ type: UpdateUserDto })
+  @ApiOkResponse({ description: 'Profil mis à jour avec succès.' })
+  @ApiUnauthorizedResponse({ description: 'Token JWT manquant, invalide ou expiré.' })
+  @ApiNotFoundResponse({ description: 'Utilisateur introuvable en base de données.' })
+  @Patch('me')
+  updateMe(@CurrentUser('sub') user_sub: string, @Body() updatedUser: UpdateUserDto){
+    return this.userService.update(user_sub, updatedUser);
+  }
+
+  @ApiOperation({summary: 'Supprimer le compte de l’utilisateur connecté', description: 'Supprime définitivement le compte de l’utilisateur actuellement authentifié.'})
+  @ApiOkResponse({ description: 'Compte supprimé avec succès.' })
+  @ApiUnauthorizedResponse({ description: 'Token JWT manquant, invalide ou expiré.' })
+  @ApiNotFoundResponse({ description: 'Utilisateur introuvable en base de données.' })
+  @Delete('me')
+  deleteMe(@CurrentUser('sub') user_sub: string){
+    return this.userService.remove(user_sub);
+  }
 
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Création d\'un utilisateur', description: 'Créé un nouvel utilisateur'})
