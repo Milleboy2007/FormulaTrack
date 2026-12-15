@@ -1,26 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { CreateTrackDto } from './dto/create-track.dto.js';
-import { UpdateTrackDto } from './dto/update-track.dto.js';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Circuit } from './schemas/circuit.schema.js';
 
 @Injectable()
 export class TrackService {
-  create(createTrackDto: CreateTrackDto) {
-    return 'This action adds a new track';
-  }
+  constructor(@InjectModel(Circuit.name) private readonly circuitModel: Model<Circuit>) {}
 
   findAll() {
-    return `This action returns all track`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} track`;
-  }
-
-  update(id: number, updateTrackDto: UpdateTrackDto) {
-    return `This action updates a #${id} track`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} track`;
+    return this.circuitModel.find().sort({ shortName: 1 }).exec();
   }
 }
