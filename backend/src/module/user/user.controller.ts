@@ -12,135 +12,66 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Création d\'un utilisateur',
-    description: 'Créé un nouvel utilisateur',
-  })
-  @ApiCreatedResponse({
-    description: 'Utilisateur créé avec succès',
-  })
-  @ApiBadRequestResponse({
-    description: 'Données invalides',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'Token manquant ou invalide',
-  })
-  @ApiForbiddenResponse({
-    description: 'Rôle insuffisant',
-  })
-  @ApiConflictResponse({
-    description: 'Utilisateur déjà existant',
-  })
-  @UseGuards(AuthGuard, AdminGuard)
+  @ApiOperation({ summary: 'Création d\'un utilisateur', description: 'Créé un nouvel utilisateur'})
+  @ApiCreatedResponse({description: 'Utilisateur créé avec succès'})
+  @ApiBadRequestResponse({description: 'Données invalides'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiForbiddenResponse({description: 'Rôle insuffisant'})
+  @ApiConflictResponse({description: 'Utilisateur déjà existant'})
+  @UseGuards(AuthGuard)
   @Post()
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }
 
   @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Lister tous les utilisateurs',
-    description: 'Retourne la liste des utilisateurs',
-  })
-  @ApiOkResponse({
-    description: 'Liste des utilisateurs récupérée avec succès',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'Token manquant ou invalide',
-  })
-  @ApiForbiddenResponse({
-    description: 'Rôle insuffisant',
-  })
-  @UseGuards(AuthGuard, AdminGuard)
+  @ApiOperation({ summary: 'Lister tous les utilisateurs', description: 'Retourne la liste des utilisateurs'})
+  @ApiOkResponse({description: 'Liste des utilisateurs récupérée avec succès'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiForbiddenResponse({description: 'Rôle insuffisant'})
+  @UseGuards(AdminGuard)
   @Get()
   findAll() {
     return this.userService.findAll();
   }
 
   @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Récupérer un utilisateur par ID',
-    description: 'Retourne l\'utilisateur associé à l\'identifiant fourni',
-  })
-  @ApiOkResponse({
-    description: 'Utilisateur trouvé',
-  })
-  @ApiBadRequestResponse({
-    description: 'Identifiant invalide',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'Token manquant ou invalide',
-  })
-  @ApiNotFoundResponse({
-    description: 'Utilisateur introuvable',
-  })
-  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Récupérer un utilisateur par ID', description: 'Retourne l\'utilisateur associé à l\'identifiant fourni'})
+  @ApiOkResponse({description: 'Utilisateur trouvé'})
+  @ApiBadRequestResponse({description: 'Identifiant invalide'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiNotFoundResponse({description: 'Utilisateur introuvable'})
+  @UseGuards(AdminGuard)
+  @ApiParam({ name: 'id', description: 'Identifiant de l\'utilisateur', example: '6501b2c3d4e5f6a7b8c9d0e1'})
   @Get(':id')
-  @ApiParam({
-    name: 'id',
-    description: 'Identifiant de l\'utilisateur',
-    example: '6501b2c3d4e5f6a7b8c9d0e1',
-  })
   findOne(@Param('id') id: string) {
     return this.userService.findOne(id);
   }
 
   @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Modifier un utilisateur',
-    description: 'Met à jour les informations de l\'utilisateur associé à l\'identifiant fourni',
-  })
-  @ApiOkResponse({
-    description: 'Utilisateur mis à jour avec succès',
-  })
-  @ApiBadRequestResponse({
-    description: 'Identifiant ou données invalides',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'Token manquant ou invalide',
-  })
-  @ApiNotFoundResponse({
-    description: 'Utilisateur introuvable',
-  })
+  @ApiOperation({ summary: 'Modifier un utilisateur', description: 'Met à jour les informations de l\'utilisateur associé à l\'identifiant fourni'})
+  @ApiOkResponse({description: 'Utilisateur mis à jour avec succès'})
+  @ApiBadRequestResponse({description: 'Identifiant ou données invalides'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiNotFoundResponse({description: 'Utilisateur introuvable'})
+  @ApiParam({ name: 'id', description: 'Identifiant de l\'utilisateur', example: '6501b2c3d4e5f6a7b8c9d0e1'})
+  @UseGuards(AdminGuard)
   @Patch(':id')
-  @ApiParam({
-    name: 'id',
-    description: 'Identifiant de l\'utilisateur',
-    example: '6501b2c3d4e5f6a7b8c9d0e1',
-  })
-  @UseGuards(AuthGuard)
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(id, updateUserDto);
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Supprimer un utilisateur',
-    description: 'Supprime l\'utilisateur associé à l\'identifiant fourni',
-  })
-  @ApiNoContentResponse({
-    description: 'Utilisateur supprimé avec succès',
-  })
-  @ApiBadRequestResponse({
-    description: 'Identifiant invalide',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'Token manquant ou invalide',
-  })
-  @ApiForbiddenResponse({
-    description: 'Rôle insuffisant',
-  })
-  @ApiNotFoundResponse({
-    description: 'Utilisateur introuvable',
-  })
+  @ApiOperation({ summary: 'Supprimer un utilisateur', description: 'Supprime l\'utilisateur associé à l\'identifiant fourni'})
+  @ApiNoContentResponse({description: 'Utilisateur supprimé avec succès'})
+  @ApiBadRequestResponse({description: 'Identifiant invalide'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiForbiddenResponse({description: 'Rôle insuffisant'})
+  @ApiNotFoundResponse({description: 'Utilisateur introuvable'})
+  @ApiParam({ name: 'id', description: 'Identifiant de l\'utilisateur', example: '6501b2c3d4e5f6a7b8c9d0e1'})
+  @UseGuards(AdminGuard)
   @Delete(':id')
-  @ApiParam({
-    name: 'id',
-    description: 'Identifiant de l\'utilisateur',
-    example: '6501b2c3d4e5f6a7b8c9d0e1',
-  })
-  @UseGuards(AuthGuard, AdminGuard)
   remove(@Param('id') id: string) {
     return this.userService.remove(id);
   }
