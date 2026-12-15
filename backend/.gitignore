@@ -1,10 +1,11 @@
-# compiled output
-/dist
-/node_modules
-/build
+# Compiled output & TypeScript cache
+dist/
+build/
+node_modules/
+*.tsbuildinfo
 
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 pnpm-debug.log*
@@ -17,11 +18,11 @@ lerna-debug.log*
 Thumbs.db
 
 # Tests
-/coverage
-/.nyc_output
+coverage/
+.nyc_output/
 
 # IDEs and editors
-/.idea
+.idea/
 .project
 .classpath
 .c9/
@@ -36,16 +37,11 @@ Thumbs.db
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# Environment variables
+# Environment variables (garde .env.example suivi)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
-# dotenv environment variable files
-.env.development.local
-.env.test.local
-.env.production.local
-
-# temp directory
-.temp
-.tmp
+# Temp directory
+.temp/
+.tmp/
