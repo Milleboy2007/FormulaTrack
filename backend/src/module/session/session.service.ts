@@ -4,6 +4,7 @@ import { Model } from 'mongoose';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
 import { Session } from './entities/session.schema.js';
+import { RaceEventType } from '../../enums/race-event-type.enum.js';
 
 @Injectable()
 export class SessionService {
@@ -68,7 +69,7 @@ export class SessionService {
 
   }
 
-  getRaceEvent( sessionKey: number, type?: 'Pit' | 'Overtake' | 'RaceControl', driverKey?: string) {
+  getRaceEvent( sessionKey: number, type?: RaceEventType, driverKey?: string) {
 
   }
 

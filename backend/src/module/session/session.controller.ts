@@ -3,6 +3,7 @@ import { ApiQuery, ApiTags } from '@nestjs/swagger';
 import { SessionService } from './session.service.js';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
+import { RaceEventType } from '../../enums/race-event-type.enum.js';
 
 @ApiTags('Sessions')
 @Controller({path: 'sessions', version: '1'})
@@ -55,7 +56,7 @@ export class SessionController {
   @Get(':sessionKey/evenements')
   @ApiQuery({ name: 'type', required: false, enum: ['Pit', 'Overtake', 'RaceControl']})
   @ApiQuery({ name: 'driverKey', required: false, type: String })
-  getRaceEvents( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('type') type?: 'Pit' | 'Overtake' | 'RaceControl', @Query('driverKey') driverKey?: string) {
+  getRaceEvents( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('type') type?: RaceEventType, @Query('driverKey') driverKey?: string) {
     return this.sessionService.getRaceEvent(sessionKey, type, driverKey);
   }
 
