@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { RaceEventController } from './race-event.controller';
-import { RaceEventService } from './race-event.service';
+import { RaceEventController } from './race-event.controller.js';
+import { RaceEventService } from './race-event.service.js';
 
 describe('RaceEventController', () => {
   let controller: RaceEventController;

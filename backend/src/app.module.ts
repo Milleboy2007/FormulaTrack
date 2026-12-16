@@ -35,7 +35,7 @@ import { LoggerMiddleware } from './middleware/logger.middleware.js';
         uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule, LapModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule, LapModule, GrandPrixModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
