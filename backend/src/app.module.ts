@@ -29,7 +29,7 @@ import { SessionModule } from './module/session/session.module.js';
         PORT: Joi.number().default(3001),
         JWT_SECRET: Joi.string().required(),
         JWT_EXPIRES_IN: Joi.string().default('7d'),
-        CORS_ORIGIN: Joi.string().uri().default('http://localhost:5173'),
+        CORS_ORIGIN: Joi.string().default('http://localhost:5173'),
       }),
     }),
     MongooseModule.forRootAsync({
