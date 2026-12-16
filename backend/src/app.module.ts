@@ -40,7 +40,7 @@ import { SessionModule } from './module/session/session.module.js';
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
     }), 
-    PilotModule, UserModule, TrackModule, RaceModule, AuthModule, LapModule, GrandPrixModule, LayoutModule, RaceEventModule, ResultModule, SessionModule,
+    PilotModule, UserModule, TrackModule, AuthModule, LapModule, GrandPrixModule, LayoutModule, RaceEventModule, ResultModule, SessionModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
