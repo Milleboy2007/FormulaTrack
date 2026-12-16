@@ -14,6 +14,7 @@ import { RaceModule } from './module/race/race.module.js';
 import { AuthModule } from './module/auth/auth.module.js';
 import { LapModule } from './module/lap/lap.module.js';
 import { LoggerMiddleware } from './middleware/logger.middleware.js';
+import { GrandPrixModule } from './module/grand-prix/grand-prix.module.js';
 
 @Module({
   imports: [
@@ -35,7 +36,7 @@ import { LoggerMiddleware } from './middleware/logger.middleware.js';
         uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule, LapModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule, LapModule, GrandPrixModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

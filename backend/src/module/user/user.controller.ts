@@ -3,8 +3,9 @@ import { UserService } from './user.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { AdminGuard } from '../../guard/admin.guard.js';
-import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse, ApiBody } from '@nestjs/swagger';
 import { AuthGuard } from '../../guard/auth.guard.js';
+import { CurrentUser } from './decorators/current-user.dto.js';
 
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
@@ -14,6 +15,7 @@ import { AuthGuard } from '../../guard/auth.guard.js';
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
+<<<<<<< HEAD
   
   @ApiOperation({ summary: 'Création d\'un utilisateur' })
   @ApiCreatedResponse({ description: 'Utilisateur créé avec succès' })
@@ -21,12 +23,51 @@ export class UserController {
   @ApiForbiddenResponse({ description: 'Rôle insuffisant' })
   @ApiConflictResponse({ description: 'Utilisateur déjà existant' })
   @UseGuards(AdminGuard)
+=======
+  @ApiOperation({summary: 'Récupérer le profil de l’utilisateur connecté', description:'Retourne les informations complètes du compte associé au token JWT actuel.'})
+  @ApiOkResponse({ description: 'Profil de l’utilisateur récupéré avec succès.' })
+  @ApiUnauthorizedResponse({ description: 'Token JWT manquant, invalide ou expiré.' })
+  @ApiNotFoundResponse({ description: 'Utilisateur introuvable en base de données.' })
+  @Get('me')
+  getMe(@CurrentUser('sub') user_sub: string){
+    return this.userService.findOne(user_sub);
+  }
+
+  @ApiOperation({summary: 'Modifier le profil de l’utilisateur connecté', description: 'Met à jour partiellement les informations du compte de l’utilisateur authentifié.'})
+  @ApiBody({ type: UpdateUserDto })
+  @ApiOkResponse({ description: 'Profil mis à jour avec succès.' })
+  @ApiUnauthorizedResponse({ description: 'Token JWT manquant, invalide ou expiré.' })
+  @ApiNotFoundResponse({ description: 'Utilisateur introuvable en base de données.' })
+  @Patch('me')
+  updateMe(@CurrentUser('sub') user_sub: string, @Body() updatedUser: UpdateUserDto){
+    return this.userService.update(user_sub, updatedUser);
+  }
+
+  @ApiOperation({summary: 'Supprimer le compte de l’utilisateur connecté', description: 'Supprime définitivement le compte de l’utilisateur actuellement authentifié.'})
+  @ApiOkResponse({ description: 'Compte supprimé avec succès.' })
+  @ApiUnauthorizedResponse({ description: 'Token JWT manquant, invalide ou expiré.' })
+  @ApiNotFoundResponse({ description: 'Utilisateur introuvable en base de données.' })
+  @Delete('me')
+  deleteMe(@CurrentUser('sub') user_sub: string){
+    return this.userService.remove(user_sub);
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Création d\'un utilisateur', description: 'Créé un nouvel utilisateur'})
+  @ApiCreatedResponse({description: 'Utilisateur créé avec succès'})
+  @ApiBadRequestResponse({description: 'Données invalides'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiForbiddenResponse({description: 'Rôle insuffisant'})
+  @ApiConflictResponse({description: 'Utilisateur déjà existant'})
+  @UseGuards(AuthGuard)
+>>>>>>> 98f7cd3040d5051dfeb8fc74e490f63a4bc2c755
   @Post()
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }
 
   @ApiBearerAuth()
+<<<<<<< HEAD
   @ApiOperation({
     summary: 'Lister tous les utilisateurs',
     description: 'Retourne la liste des utilisateurs',
@@ -37,12 +78,19 @@ export class UserController {
   @ApiForbiddenResponse({
     description: 'Rôle insuffisant',
   })
+=======
+  @ApiOperation({ summary: 'Lister tous les utilisateurs', description: 'Retourne la liste des utilisateurs'})
+  @ApiOkResponse({description: 'Liste des utilisateurs récupérée avec succès'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiForbiddenResponse({description: 'Rôle insuffisant'})
+>>>>>>> 98f7cd3040d5051dfeb8fc74e490f63a4bc2c755
   @UseGuards(AdminGuard)
   @Get()
   findAll() {
     return this.userService.findAll();
   }
 
+<<<<<<< HEAD
   @ApiOperation({
     summary: 'Récupérer un utilisateur par ID',
     description: 'Retourne l\'utilisateur associé à l\'identifiant fourni',
@@ -56,16 +104,22 @@ export class UserController {
   @ApiNotFoundResponse({
     description: 'Utilisateur introuvable',
   })
+=======
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Récupérer un utilisateur par ID', description: 'Retourne l\'utilisateur associé à l\'identifiant fourni'})
+  @ApiOkResponse({description: 'Utilisateur trouvé'})
+  @ApiBadRequestResponse({description: 'Identifiant invalide'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiNotFoundResponse({description: 'Utilisateur introuvable'})
+  @UseGuards(AdminGuard)
+  @ApiParam({ name: 'id', description: 'Identifiant de l\'utilisateur', example: '6501b2c3d4e5f6a7b8c9d0e1'})
+>>>>>>> 98f7cd3040d5051dfeb8fc74e490f63a4bc2c755
   @Get(':id')
-  @ApiParam({
-    name: 'id',
-    description: 'Identifiant de l\'utilisateur',
-    example: '6501b2c3d4e5f6a7b8c9d0e1',
-  })
   findOne(@Param('id') id: string) {
     return this.userService.findOne(id);
   }
 
+<<<<<<< HEAD
   @ApiOperation({
     summary: 'Modifier un utilisateur',
     description: 'Met à jour les informations de l\'utilisateur associé à l\'identifiant fourni',
@@ -85,11 +139,23 @@ export class UserController {
     description: 'Identifiant de l\'utilisateur',
     example: '6501b2c3d4e5f6a7b8c9d0e1',
   })
+=======
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Modifier un utilisateur', description: 'Met à jour les informations de l\'utilisateur associé à l\'identifiant fourni'})
+  @ApiOkResponse({description: 'Utilisateur mis à jour avec succès'})
+  @ApiBadRequestResponse({description: 'Identifiant ou données invalides'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiNotFoundResponse({description: 'Utilisateur introuvable'})
+  @ApiParam({ name: 'id', description: 'Identifiant de l\'utilisateur', example: '6501b2c3d4e5f6a7b8c9d0e1'})
+  @UseGuards(AdminGuard)
+  @Patch(':id')
+>>>>>>> 98f7cd3040d5051dfeb8fc74e490f63a4bc2c755
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(id, updateUserDto);
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
+<<<<<<< HEAD
   @ApiOperation({
     summary: 'Supprimer un utilisateur',
     description: 'Supprime l\'utilisateur associé à l\'identifiant fourni',
@@ -113,6 +179,18 @@ export class UserController {
     example: '6501b2c3d4e5f6a7b8c9d0e1',
   })
   @UseGuards(AdminGuard)
+=======
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Supprimer un utilisateur', description: 'Supprime l\'utilisateur associé à l\'identifiant fourni'})
+  @ApiNoContentResponse({description: 'Utilisateur supprimé avec succès'})
+  @ApiBadRequestResponse({description: 'Identifiant invalide'})
+  @ApiUnauthorizedResponse({description: 'Token manquant ou invalide'})
+  @ApiForbiddenResponse({description: 'Rôle insuffisant'})
+  @ApiNotFoundResponse({description: 'Utilisateur introuvable'})
+  @ApiParam({ name: 'id', description: 'Identifiant de l\'utilisateur', example: '6501b2c3d4e5f6a7b8c9d0e1'})
+  @UseGuards(AdminGuard)
+  @Delete(':id')
+>>>>>>> 98f7cd3040d5051dfeb8fc74e490f63a4bc2c755
   remove(@Param('id') id: string) {
     return this.userService.remove(id);
   }

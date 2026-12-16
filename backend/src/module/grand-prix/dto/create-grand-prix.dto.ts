@@ -1,4 +1,4 @@
-import { ApiProperty, OmitType, PartialType } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsDate, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 
@@ -30,10 +30,6 @@ export class CreateGrandPrixDto {
     @Type(() => Date) @IsDate()
     @ApiProperty({ description: 'Fin du week-end (UTC)' })
     dateEnd: Date;
-
-    @IsInt()
-    @ApiProperty({ description: 'Décalage horaire local en minutes', example: 120 })
-    gmtOffset: number;
 
     @IsBoolean()
     @ApiProperty({ description: 'Grand Prix annulé', example: false })
