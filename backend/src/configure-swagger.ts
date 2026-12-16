@@ -25,9 +25,8 @@
       .addTag('Session', 'Gestion des sessions')
       .addTag('Grand-Prix', 'Gestion des grand-prix')
       .addTag('Lap', 'Gestion des tours.')
-      .addTag('Layout', 'Gestion des layouts.')
       .addTag('Sessions - Résultats', 'Gestion des résultats de sessions.')
-      .addTag('Lap', 'Gestion des laps.')
+      .addTag('User-Lap', 'Gestion des laps des users.')
 
       .build();
 

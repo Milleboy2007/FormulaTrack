@@ -4,7 +4,9 @@ import { GrandPrixService } from './grand-prix.service.js';
 import { CreateGrandPrixDto } from './dto/create-grand-prix.dto.js';
 import { UpdateGrandPrixDto } from './dto/update-grand-prix.dto.js';
 import { GrandPrixQueryDto } from './dto/grand-prix-query.dto.js';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Grand-Prix')
 @Controller({ path: 'grand-prix', version: '1' })
 export class GrandPrixController {
   constructor(private readonly grandPrixService: GrandPrixService) {}
