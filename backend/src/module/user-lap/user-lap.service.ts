@@ -26,11 +26,9 @@ export class UserLapService {
 
     if (finalLapTime === undefined || finalLapTime <= 0) throw new BadRequestException('Vous devez fournir soit lapTime, soit les 3 temps de secteurs.');
 
-    const userObjectId = new Types.ObjectId(userId);
-
     // Vérifier s'il s'agit d'un nouveau record personnel sur ce circuit
     const currentBest = await this.userLapModel.findOne({
-        userId: userObjectId,
+        userId,
         circuitKey: dto.circuitKey,
         isPersonalBest: true
       }).exec();
@@ -39,13 +37,13 @@ export class UserLapService {
 
     if (isNewRecord && currentBest) {
       await this.userLapModel.updateMany(
-          { userId: userObjectId, circuitKey: dto.circuitKey },
+          { userId, circuitKey: dto.circuitKey },
           { $set: { isPersonalBest: false } }
         ).exec();
     }
 
     return this.userLapModel.create({
-      userId: userObjectId,
+      userId,
       circuitKey: dto.circuitKey,
       lapTime: finalLapTime,
       sectors: dto.sectors,
@@ -56,14 +54,14 @@ export class UserLapService {
   }
 
   async findMyHistory(userId: string, circuitKey?: number) {
-    const filter: Record<string, any> = {userId: new Types.ObjectId(userId)};
+    const filter: Record<string, any> = {userId};
     if (circuitKey !== undefined) filter.circuitKey = circuitKey;
 
     return this.userLapModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 
   async findMyBestByCircuit(userId: string, circuitKey: number) {
-    const bestLap = await this.userLapModel.findOne({userId: new Types.ObjectId(userId),circuitKey}).sort({ lapTime: 1 }).exec();
+    const bestLap = await this.userLapModel.findOne({userId,circuitKey}).sort({ lapTime: 1 }).exec();
 
     if (!bestLap) throw new NotFoundException(`Aucun chrono enregistré pour votre compte sur le circuit #${circuitKey}`);
 
@@ -73,14 +71,13 @@ export class UserLapService {
   async remove(userId: string, lapId: string) {
     if (!Types.ObjectId.isValid(lapId)) throw new BadRequestException('Identifiant de tour invalide');
 
-    const userObjectId = new Types.ObjectId(userId);
-    const deleted = await this.userLapModel.findOneAndDelete({ _id: lapId, userId: userObjectId }).exec();
+    const deleted = await this.userLapModel.findOneAndDelete({ _id: lapId, userId }).exec();
 
     if (!deleted) throw new NotFoundException('Chrono utilisateur introuvable');
 
     // Si on a supprimé le record personnel, promouvoir le prochain meilleur tour
     if (deleted.isPersonalBest) {
-      const nextBest = await this.userLapModel.findOne({ userId: userObjectId, circuitKey: deleted.circuitKey }).sort({ lapTime: 1 }).exec();
+      const nextBest = await this.userLapModel.findOne({ userId, circuitKey: deleted.circuitKey }).sort({ lapTime: 1 }).exec();
 
       if (nextBest) {
         nextBest.isPersonalBest = true;
