@@ -10,7 +10,6 @@ import databaseConfig from './config/database.config.js';
 import { PilotModule } from './module/pilot/pilot.module.js';
 import { UserModule } from './module/user/user.module.js';
 import { TrackModule } from './module/track/track.module.js';
-import { RaceModule } from './module/race/race.module.js';
 import { AuthModule } from './module/auth/auth.module.js';
 import { LapModule } from './module/lap/lap.module.js';
 import { LoggerMiddleware } from './middleware/logger.middleware.js';
@@ -41,7 +40,7 @@ import { SessionModule } from './module/session/session.module.js';
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
     }), 
-    PilotModule, UserModule, TrackModule, RaceModule, AuthModule, LapModule, GrandPrixModule, LayoutModule, RaceEventModule, ResultModule, SessionModule,
+    PilotModule, UserModule, TrackModule, AuthModule, LapModule, GrandPrixModule, LayoutModule, RaceEventModule, ResultModule, SessionModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
