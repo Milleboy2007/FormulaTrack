@@ -3,8 +3,9 @@ import { UserService } from './user.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { AdminGuard } from '../../guard/admin.guard.js';
-import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse, ApiBody } from '@nestjs/swagger';
 import { AuthGuard } from '../../guard/auth.guard.js';
+import { CurrentUser } from './decorators/current-user.dto.js';
 
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
@@ -58,11 +59,6 @@ export class UserController {
     description: 'Utilisateur introuvable',
   })
   @Get(':id')
-  @ApiParam({
-    name: 'id',
-    description: 'Identifiant de l\'utilisateur',
-    example: '6501b2c3d4e5f6a7b8c9d0e1',
-  })
   findOne(@Param('id') id: string) {
     return this.userService.findOne(id);
   }
