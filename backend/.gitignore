@@ -47,13 +47,8 @@ coverage/
 .env.test.local
 .env.production.local
 
-# temp directory
-.temp
-.tmp
-
 # logs
 /logs
-
 # Temp directory
 .temp/
 .tmp/

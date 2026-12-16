@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 import {
   Controller,
   Get,
@@ -27,6 +28,8 @@ const MEETING_KEY_PARAM = {
 @ApiTags('Grands Prix')
 @Controller({ path: 'grands-prix', version: '1' })
 =======
+=======
+>>>>>>> ca62df13f94e0eae11cbdcaf5ad8117fbaf4b17b
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { AdminGuard } from '../../guard/admin.guard.js';
 import { GrandPrixService } from './grand-prix.service.js';
@@ -35,11 +38,15 @@ import { UpdateGrandPrixDto } from './dto/update-grand-prix.dto.js';
 import { GrandPrixQueryDto } from './dto/grand-prix-query.dto.js';
 
 @Controller({ path: 'grand-prix', version: '1' })
+<<<<<<< HEAD
 >>>>>>> 98f7cd3040d5051dfeb8fc74e490f63a4bc2c755
+=======
+>>>>>>> ca62df13f94e0eae11cbdcaf5ad8117fbaf4b17b
 export class GrandPrixController {
   constructor(private readonly grandPrixService: GrandPrixService) {}
 
   @Get()
+<<<<<<< HEAD
 <<<<<<< HEAD
   @ApiOperation({
     summary: 'Calendrier de la saison',
@@ -98,6 +105,8 @@ export class GrandPrixController {
   findResume(@Param('meetingKey', ParseIntPipe) meetingKey: number) {
     return this.grandPrixService.findResume(meetingKey);
 =======
+=======
+>>>>>>> ca62df13f94e0eae11cbdcaf5ad8117fbaf4b17b
   findAll(@Query() query: GrandPrixQueryDto) {
     return this.grandPrixService.findAll(query);
   }
@@ -124,6 +133,9 @@ export class GrandPrixController {
   @Delete(':meetingKey')
   remove(@Param('meetingKey', ParseIntPipe) meetingKey: number) {
     return this.grandPrixService.remove(meetingKey);
+<<<<<<< HEAD
 >>>>>>> 98f7cd3040d5051dfeb8fc74e490f63a4bc2c755
+=======
+>>>>>>> ca62df13f94e0eae11cbdcaf5ad8117fbaf4b17b
   }
 }
