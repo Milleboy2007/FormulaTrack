@@ -41,7 +41,7 @@ import { DataUpdateService } from './module/data-update/data-update.service.js';
         uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, TrackModule, AuthModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, SessionModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
     ScheduleModule.forRoot()
   ],
   controllers: [AppController],
