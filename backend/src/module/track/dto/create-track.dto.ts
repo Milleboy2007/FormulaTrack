@@ -1,12 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsEnum, IsNotEmpty, IsOptional, IsString, IsNumber, MaxLength, ValidateNested } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, IsInt, Min} from 'class-validator';
 import { CircuitType } from '../../../enums/circuit-type.enum.js';
-import { CreateLayoutDto } from '../../layout/dto/create-layout.dto.js';
 
 export class CreateTrackDto {
     @IsNotEmpty()
-    @IsNumber()
+    @IsInt()
+    @Min(1)
     @ApiProperty({
         description: 'L\'identifiant du circuit',
         example: '7',
@@ -58,12 +57,5 @@ export class CreateTrackDto {
         description: "url de l'image du circuit"
     })
     pictureUrl?: string;
-
-    @IsOptional()
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => CreateLayoutDto)
-    @ApiProperty({ type: [CreateLayoutDto], required: false })
-    layouts?: CreateLayoutDto[]; //optional vu que le tracé est pas toujours retourné
 
 }
