@@ -48,13 +48,8 @@ export class SessionController {
     return this.sessionService.getOneLap(sessionKey, driverKey, lapNumber);
   }
 
-  @Get(':sessionKey/tours/:driverKey/:lapNumber/telemetrie')
-  getLapTelemetry( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey') driverKey: string, @Param('lapNumber', ParseIntPipe) lapNumber: number) {
-    return this.sessionService.getLapTelemetryForOneDriver( sessionKey, driverKey, lapNumber);
-  }
-
   @Get(':sessionKey/evenements')
-  @ApiQuery({ name: 'type', required: false, enum: ['Pit', 'Overtake', 'RaceControl']})
+  @ApiQuery({ name: 'type', required: false, enum: RaceEventType})
   @ApiQuery({ name: 'driverKey', required: false, type: String })
   getRaceEvents( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('type') type?: RaceEventType, @Query('driverKey') driverKey?: string) {
     return this.sessionService.getRaceEvent(sessionKey, type, driverKey);
@@ -63,12 +58,6 @@ export class SessionController {
   @Get(':sessionKey/resume')
   getRaceSummary(@Param('sessionKey', ParseIntPipe) sessionKey: number) {
     return this.sessionService.getRaceSummary(sessionKey);
-  }
-
-  @Get(':sessionKey/virages/:cornerNumber/stats')
-  @ApiQuery({ name: 'cleanOnly', required: false, type: Boolean })
-  getCornerStats( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('cornerNumber', ParseIntPipe) cornerNumber: number, @Query('cleanOnly') cleanOnly?: string) {
-    return this.sessionService.getCornerStats( sessionKey, cornerNumber, cleanOnly === 'true');
   }
 
   @Get(':sessionKey/comparaison')
