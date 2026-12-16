@@ -1,44 +1,3 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-import { Injectable, NotFoundException } from '@nestjs/common';
-
-@Injectable()
-export class GrandPrixService {
-  async findAll(year?: number) {
-    // Remplace ceci par ton appel API / requête DB filtrée par `year` si fourni
-    return {
-      year: year ?? null,
-      items: [],
-    };
-  }
-
-  async findOne(meetingKey: number) {
-    // Remplace ceci par la récupération du GP correspondant à `meetingKey`
-    if (!meetingKey) {
-      throw new NotFoundException(`Grand Prix ${meetingKey} introuvable`);
-    }
-    return { meetingKey };
-  }
-
-  async findSessions(meetingKey: number) {
-    // Remplace ceci par la récupération des sessions associées à `meetingKey`
-    return {
-      meetingKey,
-      sessions: [],
-    };
-  }
-
-  async findResume(meetingKey: number) {
-    // Remplace ceci par la récupération du résumé de course pour `meetingKey`
-    return {
-      meetingKey,
-      resume: null,
-    };
-  }
-}
-=======
-=======
->>>>>>> ca62df13f94e0eae11cbdcaf5ad8117fbaf4b17b
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, QueryFilter } from 'mongoose';
@@ -102,7 +61,3 @@ export class GrandPrixService {
     throw e;
   }
 }
-<<<<<<< HEAD
->>>>>>> 98f7cd3040d5051dfeb8fc74e490f63a4bc2c755
-=======
->>>>>>> ca62df13f94e0eae11cbdcaf5ad8117fbaf4b17b

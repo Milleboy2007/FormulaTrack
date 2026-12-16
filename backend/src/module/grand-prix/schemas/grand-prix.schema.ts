@@ -1,16 +1,3 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-import { Schema, SchemaFactory } from "@nestjs/mongoose";
-
-@Schema({ timestamps: true })
-export class GrandPrix {
-        
-}
-
-export const GrandPrixSchema = SchemaFactory.createForClass(GrandPrix)
-=======
-=======
->>>>>>> ca62df13f94e0eae11cbdcaf5ad8117fbaf4b17b
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
@@ -45,7 +32,3 @@ export const GrandPrixSchema = SchemaFactory.createForClass(GrandPrix);
 
 GrandPrixSchema.index({ year: 1 }); // GP par année
 GrandPrixSchema.index({ circuitKey: 1 }); // GP par circuit
-<<<<<<< HEAD
->>>>>>> 98f7cd3040d5051dfeb8fc74e490f63a4bc2c755
-=======
->>>>>>> ca62df13f94e0eae11cbdcaf5ad8117fbaf4b17b
