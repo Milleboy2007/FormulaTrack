@@ -3,8 +3,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
-import { Session } from './entities/session.schema.js';
+import { Session } from './schemas/session.schema.js';
 import { RaceEventType } from '../../enums/race-event-type.enum.js';
+import { GoldCourse, GoldCourseDocument } from './schemas/gold-course.schema.js';
+import { GoldCourseResponseDto } from './dto/gold-course-response.dto.js';
 import { LapService } from '../lap/lap.service.js';
 import { RaceEventService } from '../race-event/race-event.service.js';
 import { Result } from '../result/entities/result.schema.js';
@@ -13,6 +15,7 @@ import { Result } from '../result/entities/result.schema.js';
 export class SessionService {
   constructor(
     @InjectModel(Session.name) private readonly sessionModel: Model<Session>,
+    @InjectModel(GoldCourse.name) private readonly goldCourseModel: Model<GoldCourseDocument>,
     @InjectModel(Result.name) private readonly resultModel: Model<Result>,
     private readonly lapService: LapService,
     private readonly raceEventService: RaceEventService,
@@ -61,6 +64,14 @@ export class SessionService {
     if (!deleted) throw new NotFoundException(`Session #${sessionKey} introuvable`);
 
     return deleted;
+  }
+
+  async getGold(sessionKey: number): Promise<GoldCourseResponseDto> {
+    const gold = await this.goldCourseModel.findOne({ sessionKey }).lean<GoldCourseResponseDto>().exec();
+
+    if (!gold) throw new NotFoundException(`Données Gold introuvables pour la session ${sessionKey}`);
+    
+    return gold;
   }
 
   async getSessionLap(sessionKey: number, driverKey?: string) {

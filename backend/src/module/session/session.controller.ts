@@ -1,9 +1,10 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe} from '@nestjs/common';
-import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { SessionService } from './session.service.js';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
 import { RaceEventType } from '../../enums/race-event-type.enum.js';
+import { GoldCourseResponseDto } from './dto/gold-course-response.dto.js';
 
 @ApiTags('Sessions')
 @Controller({path: 'sessions', version: '1'})
@@ -20,6 +21,14 @@ export class SessionController {
   @ApiQuery({ name: 'type', required: false, type: String })
   findAll( @Query('circuitKey') circuitKey?: string, @Query('type') type?: string) {
     return this.sessionService.findAll( circuitKey ? Number(circuitKey) : undefined, type);
+  }
+
+  @Get(':sessionKey/gold')
+  @ApiOperation({ summary: 'Récupérer les données Gold de la session' })
+  @ApiOkResponse({ description: 'Document Gold de la session', type: GoldCourseResponseDto })
+  @ApiNotFoundResponse({ description: 'Données Gold introuvables' })
+  getGold(@Param('sessionKey', ParseIntPipe) sessionKey: number): Promise<GoldCourseResponseDto> {
+    return this.sessionService.getGold(sessionKey);
   }
 
   @Get(':sessionKey')
