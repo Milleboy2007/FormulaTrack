@@ -5,11 +5,23 @@ import { configureApp } from './configure-app.js';
 import { configureSwagger } from './configure-swagger.js';
 import { ValidationPipe } from '@nestjs/common';
 import mongoSanitize from 'express-mongo-sanitize';
+import helmet from 'helmet';
+import { json } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.use(mongoSanitize())
+  app.use(helmet());
+
+  app.use(json({limit: '100kb'}));
+
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    if (req.body) mongoSanitize.sanitize(req.body);
+    if (req.params) mongoSanitize.sanitize(req.params);
+    if (req.query) mongoSanitize.sanitize(req.query);
+    next();
+  });
 
   app.enableCors({
     origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
