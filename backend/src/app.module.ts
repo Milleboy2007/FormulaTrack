@@ -20,6 +20,7 @@ import { RaceEventModule } from './module/race-event/race-event.module.js';
 import { ResultModule } from './module/result/result.module.js';
 import { SessionModule } from './module/session/session.module.js';
 import { DataUpdateService } from './module/data-update/data-update.service.js';
+import { UserLapModule } from './module/user-lap/user-lap.module.js';
 
 @Module({
   imports: [
@@ -41,7 +42,7 @@ import { DataUpdateService } from './module/data-update/data-update.service.js';
         uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, SessionModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, SessionModule, UserLapModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
     ScheduleModule.forRoot()
   ],
   controllers: [AppController],
