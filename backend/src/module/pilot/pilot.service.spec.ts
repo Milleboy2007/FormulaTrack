@@ -115,7 +115,7 @@ describe('PilotService', () => {
   describe('remove', () => {
     it('supprime le pilote existant', async () => {
       model.findOne.mockReturnValue(withExec({ driverKey: 'charle' }));
-      model.deleteOne.mockResolvedValue({ deletedCount: 1 });
+      model.deleteOne.mockReturnValue(withExec({ deletedCount: 1 }));
 
       await expect(service.remove('charle')).resolves.toBeUndefined();
       expect(model.deleteOne).toHaveBeenCalledWith({ driverKey: 'charle' });
