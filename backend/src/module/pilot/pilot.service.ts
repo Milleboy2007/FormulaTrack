@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreatePilotDto } from './dto/create-pilot.dto.js';
@@ -8,35 +12,51 @@ import { Pilot } from './schemas/pilot.schema.js';
 @Injectable()
 export class PilotService {
   constructor(
-    @InjectModel(Pilot.name) private readonly pilotModel: Model<Pilot>
-  ){}
+    @InjectModel(Pilot.name) private readonly pilotModel: Model<Pilot>,
+  ) {}
+
   async create(createPilotDto: CreatePilotDto) {
-    return await this.pilotModel.create(createPilotDto);
+    try {
+      return await this.pilotModel.create(createPilotDto);
+    } catch (error: any) {
+      if (error?.code === 11000) {
+        throw new ConflictException('Ce pilote existe déjà');
+      }
+      throw error;
+    }
   }
 
   async findAll() {
     return await this.pilotModel.find().exec();
   }
 
-  async findOne(id: string) {
-    const pilot = await this.pilotModel.findById(id).exec();
+  async findOne(driverKey: string) {
+    const pilot = await this.pilotModel.findOne({ driverKey }).exec();
 
-    if(!pilot) throw new NotFoundException('Le pilote est introuvable');
-    
+    if (!pilot) {
+      throw new NotFoundException('Le pilote est introuvable');
+    }
+
     return pilot;
   }
 
-  async update(id: string, updatePilotDto: UpdatePilotDto) {
-    const pilot = await this.findOne(id);
+  async update(driverKey: string, updatePilotDto: UpdatePilotDto) {
+    const pilot = await this.findOne(driverKey);
 
     Object.assign(pilot, updatePilotDto);
 
-    return await pilot.save();
+    try {
+      return await pilot.save();
+    } catch (error: any) {
+      if (error?.code === 11000) {
+        throw new ConflictException('Ce pilote existe déjà');
+      }
+      throw error;
+    }
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
-    
-    return this.pilotModel.deleteOne({_id: id}); 
+  async remove(driverKey: string) {
+    await this.findOne(driverKey);
+    await this.pilotModel.deleteOne({ driverKey }).exec();
   }
 }

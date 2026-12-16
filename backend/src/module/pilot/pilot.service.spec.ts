@@ -1,18 +1,131 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+import { getModelToken } from '@nestjs/mongoose';
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PilotService } from './pilot.service.js';
+import { Pilot } from './schemas/pilot.schema.js';
+import type { CreatePilotDto } from './dto/create-pilot.dto.js';
+import type { UpdatePilotDto } from './dto/update-pilot.dto.js';
 
 describe('PilotService', () => {
   let service: PilotService;
 
+  // Faux modèle Mongoose : aucun accès à la vraie base de données
+  const model = {
+    create: vi.fn(),
+    find: vi.fn(),
+    findOne: vi.fn(),
+    deleteOne: vi.fn(),
+  };
+
+  // Les requêtes Mongoose se terminent par .exec()
+  const withExec = (value: unknown) => ({ exec: vi.fn().mockResolvedValue(value) });
+
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [PilotService],
+    vi.resetAllMocks();
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [PilotService, { provide: getModelToken(Pilot.name), useValue: model }],
     }).compile();
 
-    service = module.get<PilotService>(PilotService);
+    service = moduleRef.get(PilotService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  describe('create', () => {
+    const dto = { driverKey: 'charle' } as unknown as CreatePilotDto;
+
+    it('crée le pilote et retourne le résultat', async () => {
+      model.create.mockResolvedValue({ _id: 'abc', driverKey: 'charle' });
+
+      await expect(service.create(dto)).resolves.toEqual({ _id: 'abc', driverKey: 'charle' });
+      expect(model.create).toHaveBeenCalledWith(dto);
+    });
+
+    it('lance ConflictException si la driverKey existe déjà', async () => {
+      model.create.mockRejectedValue({ code: 11000 });
+
+      await expect(service.create(dto)).rejects.toThrow(ConflictException);
+    });
+
+    it('laisse passer les autres erreurs', async () => {
+      model.create.mockRejectedValue(new Error('connexion perdue'));
+
+      await expect(service.create(dto)).rejects.toThrow('connexion perdue');
+    });
+  });
+
+  describe('findAll', () => {
+    it('retourne la liste des pilotes', async () => {
+      model.find.mockReturnValue(withExec([{ driverKey: 'a' }, { driverKey: 'b' }]));
+
+      await expect(service.findAll()).resolves.toHaveLength(2);
+    });
+
+    it('retourne une liste vide quand il n’y a aucun pilote', async () => {
+      model.find.mockReturnValue(withExec([]));
+
+      await expect(service.findAll()).resolves.toEqual([]);
+    });
+  });
+
+  describe('findOne', () => {
+    it('cherche le pilote par driverKey', async () => {
+      model.findOne.mockReturnValue(withExec({ driverKey: 'charle' }));
+
+      await expect(service.findOne('charle')).resolves.toEqual({ driverKey: 'charle' });
+      expect(model.findOne).toHaveBeenCalledWith({ driverKey: 'charle' });
+    });
+
+    it('lance NotFoundException si le pilote est introuvable', async () => {
+      model.findOne.mockReturnValue(withExec(null));
+
+      await expect(service.findOne('inconnu')).rejects.toThrow(NotFoundException);
+      await expect(service.findOne('inconnu')).rejects.toThrow('Le pilote est introuvable');
+    });
+  });
+
+  describe('update', () => {
+    it('applique les modifications et sauvegarde le pilote', async () => {
+      const pilot = { fullName: 'Ancien nom', save: vi.fn().mockResolvedValue('sauvegardé') };
+      model.findOne.mockReturnValue(withExec(pilot));
+
+      const result = await service.update('charle', { fullName: 'Nouveau nom' } as UpdatePilotDto);
+
+      expect(pilot.fullName).toBe('Nouveau nom');
+      expect(pilot.save).toHaveBeenCalledTimes(1);
+      expect(result).toBe('sauvegardé');
+    });
+
+    it('lance NotFoundException si le pilote est introuvable', async () => {
+      model.findOne.mockReturnValue(withExec(null));
+
+      await expect(service.update('inconnu', {} as UpdatePilotDto)).rejects.toThrow(NotFoundException);
+    });
+
+    it('lance ConflictException si la nouvelle driverKey existe déjà', async () => {
+      const pilot = { save: vi.fn().mockRejectedValue({ code: 11000 }) };
+      model.findOne.mockReturnValue(withExec(pilot));
+
+      await expect(service.update('charle', { driverKey: 'max' } as UpdatePilotDto)).rejects.toThrow(
+        ConflictException,
+      );
+    });
+  });
+
+  describe('remove', () => {
+    it('supprime le pilote existant', async () => {
+      model.findOne.mockReturnValue(withExec({ driverKey: 'charle' }));
+      model.deleteOne.mockReturnValue(withExec({ deletedCount: 1 }));
+
+      await expect(service.remove('charle')).resolves.toBeUndefined();
+      expect(model.deleteOne).toHaveBeenCalledWith({ driverKey: 'charle' });
+    });
+
+    it('lance NotFoundException et ne supprime rien si le pilote est introuvable', async () => {
+      model.findOne.mockReturnValue(withExec(null));
+
+      await expect(service.remove('inconnu')).rejects.toThrow(NotFoundException);
+      expect(model.deleteOne).not.toHaveBeenCalled();
+    });
   });
 });

@@ -1,15 +1,24 @@
-import { Injectable, NotFoundException, ConflictException} from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, forwardRef, Inject} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
-import { Session } from './entities/session.schema.js';
+import { Session } from './schemas/session.schema.js';
 import { RaceEventType } from '../../enums/race-event-type.enum.js';
+import { GoldCourse, GoldCourseDocument } from './schemas/gold-course.schema.js';
+import { GoldCourseResponseDto } from './dto/gold-course-response.dto.js';
+import { LapService } from '../lap/lap.service.js';
+import { RaceEventService } from '../race-event/race-event.service.js';
+import { Result } from '../result/entities/result.schema.js';
 
 @Injectable()
 export class SessionService {
   constructor(
-    @InjectModel(Session.name) private readonly sessionModel: Model<Session>
+    @InjectModel(Session.name) private readonly sessionModel: Model<Session>,
+    @InjectModel(GoldCourse.name) private readonly goldCourseModel: Model<GoldCourseDocument>,
+    @InjectModel(Result.name) private readonly resultModel: Model<Result>,
+    private readonly lapService: LapService,
+    private readonly raceEventService: RaceEventService,
   ) {}
 
   async create(createSessionDto: CreateSessionDto) {
@@ -57,31 +66,66 @@ export class SessionService {
     return deleted;
   }
 
-  getSessionLap(sessionKey: number, driverKey?: string) {
+  async getGold(sessionKey: number): Promise<GoldCourseResponseDto> {
+    const gold = await this.goldCourseModel.findOne({ sessionKey }).lean<GoldCourseResponseDto>().exec();
 
+    if (!gold) throw new NotFoundException(`Données Gold introuvables pour la session ${sessionKey}`);
+    
+    return gold;
   }
 
-  getOneLap(sessionKey: number, driverKey: string, lapNumber: number) {
-
+  async getSessionLap(sessionKey: number, driverKey?: string) {
+    await this.findOne(sessionKey);
+    return this.lapService.findBySession(sessionKey, driverKey);
   }
 
-  getLapTelemetryForOneDriver( sessionKey: number, driverKey: string, lapNumber: number) {
-
+  async getOneLap(sessionKey: number, driverKey: string, lapNumber: number) {
+    await this.findOne(sessionKey);
+    return this.lapService.findOneBySessionDriverLap(sessionKey, driverKey, lapNumber);
   }
 
-  getRaceEvent( sessionKey: number, type?: RaceEventType, driverKey?: string) {
-
+  async getRaceEvent( sessionKey: number, type?: RaceEventType, driverKey?: string) {
+    await this.findOne(sessionKey);
+    return this.raceEventService.findAll({page: 1, limit: 500, sessionKey, type, driverKey});
   }
 
-  getRaceSummary(sessionKey: number) {
+  async getRaceSummary(sessionKey: number) {
+    const session = await this.findOne(sessionKey);
 
+    const [results, laps, eventsResponse] = await Promise.all([
+      this.resultModel.find({sessionKey}).exec(),
+      this.lapService.findBySession(sessionKey),
+      this.raceEventService.findAll({ page: 1, limit: 500, sessionKey }),
+    ]);
+
+    const podium = results.slice(0, 3);
+    const dnfs = results.filter((r) => r.dnf || r.dns || r.dsq);
+
+    const validLaps = laps.filter((l) => l.lapTime != null && l.lapTime > 0);
+    const fastestLap = validLaps.length > 0 ? validLaps.reduce((best, curr) => curr.lapTime! < best.lapTime! ? curr : best): null;
+
+    const events = eventsResponse.data;
+    const pitStopsCount = events.filter((e) => e.type === 'Pit').length;
+    const raceControlEvents = events.filter((e) => e.type === 'RaceControl');
+
+    return {
+      session,
+      podium,
+      totalDrivers: results.length,
+      retirementsCount: dnfs.length,
+      fastestLap: fastestLap ? {
+            driverKey: fastestLap.driverKey,
+            lapNumber: fastestLap.lapNumber,
+            lapTime: fastestLap.lapTime,
+            tyreCompound: fastestLap.tyreCompound ?? null
+          }: null,
+      pitStopsCount,
+      raceControlCount: raceControlEvents.length,
+    };
   }
 
-  getCornerStats( sessionKey: number, cornerNumber: number, cleanOnly?: boolean) {
-
-  }
-
-  getComparisonOfTwoDriver( sessionKey: number, pilote1?: string, pilote2?: string, lap?: number) {
-
+  async getComparisonOfTwoDriver( sessionKey: number, pilote1?: string, pilote2?: string, lap?: number) {
+    await this.findOne(sessionKey);
+    return this.lapService.compareDrivers(sessionKey, pilote1, pilote2, lap);
   }
 }
