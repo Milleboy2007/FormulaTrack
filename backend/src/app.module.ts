@@ -38,7 +38,7 @@ import { DataUpdateService } from './module/data-update/data-update.service.js';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        uri: configService.get<string>('mongo.uri'),
+        uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
     }), PilotModule, UserModule, TrackModule, AuthModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
