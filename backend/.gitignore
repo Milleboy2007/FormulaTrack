@@ -42,6 +42,13 @@ coverage/
 .env.*
 !.env.example
 
+# dotenv environment variable files
+.env.development.local
+.env.test.local
+.env.production.local
+
+# logs
+/logs
 # Temp directory
 .temp/
 .tmp/
