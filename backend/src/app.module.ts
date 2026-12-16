@@ -14,6 +14,10 @@ import { RaceModule } from './module/race/race.module.js';
 import { AuthModule } from './module/auth/auth.module.js';
 import { GrandPrixModule } from './module/grand-prix/grand-prix.module.js';
 import { LapModule } from './module/lap/lap.module.js';
+import { LayoutModule } from './module/layout/layout.module.js';
+import { RaceEventModule } from './module/race-event/race-event.module.js';
+import { ResultModule } from './module/result/result.module.js';
+import { SessionModule } from './module/session/session.module.js';
 
 @Module({
   imports: [
@@ -35,7 +39,9 @@ import { LapModule } from './module/lap/lap.module.js';
         uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule, LapModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    }), 
+    PilotModule, UserModule, TrackModule, RaceModule, AuthModule, LapModule, GrandPrixModule, LayoutModule, RaceEventModule, ResultModule, SessionModule,
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
