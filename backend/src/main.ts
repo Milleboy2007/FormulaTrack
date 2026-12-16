@@ -33,6 +33,6 @@ async function bootstrap() {
   configureApp(app);
   configureSwagger(app);
   
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 }
 await bootstrap();
