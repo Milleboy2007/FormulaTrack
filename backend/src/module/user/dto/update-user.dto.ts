@@ -1,13 +1,23 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { CreateUserDto } from './create-user.dto.js';
+import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
       @ApiProperty({
-            example: ''
+            example: ['max-verstappen'],
+            type: [String],
+            required: false,
       })
-      favoriteDriverKeys: string[];
+      @IsOptional()
+      @IsArray()
+      @IsString({ each: true })
+      favoriteDriverKeys?: string[];
       @ApiProperty({
-            example: ''
+            example: [61],
+            type: [Number],
+            required: false,
       })
-      favoriteCircuitKeys: number[];
+      @IsArray()
+      @IsNumber({}, { each: true })
+      favoriteCircuitKeys?: number[];
 }

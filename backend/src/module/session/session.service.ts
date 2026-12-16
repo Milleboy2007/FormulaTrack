@@ -1,26 +1,87 @@
-import { Injectable } from '@nestjs/common';
-import { CreateSessionDto } from './dto/create-session.dto';
-import { UpdateSessionDto } from './dto/update-session.dto';
+import { Injectable, NotFoundException, ConflictException} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { CreateSessionDto } from './dto/create-session.dto.js';
+import { UpdateSessionDto } from './dto/update-session.dto.js';
+import { Session } from './entities/session.schema.js';
+import { RaceEventType } from '../../enums/race-event-type.enum.js';
 
 @Injectable()
 export class SessionService {
-  create(createSessionDto: CreateSessionDto) {
-    return 'This action adds a new session';
+  constructor(
+    @InjectModel(Session.name) private readonly sessionModel: Model<Session>
+  ) {}
+
+  async create(createSessionDto: CreateSessionDto) {
+    try {
+      return await this.sessionModel.create(createSessionDto);
+    } catch (e: any) {
+      if (e.code === 11000) throw new ConflictException(`Une session avec la clé #${createSessionDto.sessionKey} existe déjà`);
+      throw e;
+    }
   }
 
-  findAll() {
-    return `This action returns all session`;
+  async findAll(circuitKey?: number, type?: string) {
+    const filter: Record<string, any> = {};
+    if (circuitKey !== undefined) filter.circuitKey = circuitKey;
+    if (type) filter.sessionType = type;
+
+    return this.sessionModel.find(filter).sort({ startDateTime: 1 }).exec();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} session`;
+  async findOne(sessionKey: number) {
+    const session = await this.sessionModel.findOne({ sessionKey }).exec();
+
+    if (!session) throw new NotFoundException(`Session #${sessionKey} introuvable`);
+
+    return session;
   }
 
-  update(id: number, updateSessionDto: UpdateSessionDto) {
-    return `This action updates a #${id} session`;
+  async update(sessionKey: number, updateSessionDto: UpdateSessionDto) {
+    const updatedSession = await this.sessionModel.findOneAndUpdate(
+                                                    { sessionKey },
+                                                    { $set: updateSessionDto },
+                                                    { new: true }
+                                                  ).exec();
+
+    if (!updatedSession) throw new NotFoundException(`Aucune session trouvée pour la clé #${sessionKey}`);
+
+    return updatedSession;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} session`;
+  async remove(sessionKey: number) {
+    const deleted = await this.sessionModel.findOneAndDelete({ sessionKey }).exec();
+
+    if (!deleted) throw new NotFoundException(`Session #${sessionKey} introuvable`);
+
+    return deleted;
+  }
+
+  getSessionLap(sessionKey: number, driverKey?: string) {
+
+  }
+
+  getOneLap(sessionKey: number, driverKey: string, lapNumber: number) {
+
+  }
+
+  getLapTelemetryForOneDriver( sessionKey: number, driverKey: string, lapNumber: number) {
+
+  }
+
+  getRaceEvent( sessionKey: number, type?: RaceEventType, driverKey?: string) {
+
+  }
+
+  getRaceSummary(sessionKey: number) {
+
+  }
+
+  getCornerStats( sessionKey: number, cornerNumber: number, cleanOnly?: boolean) {
+
+  }
+
+  getComparisonOfTwoDriver( sessionKey: number, pilote1?: string, pilote2?: string, lap?: number) {
+
   }
 }

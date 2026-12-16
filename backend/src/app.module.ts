@@ -1,6 +1,6 @@
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import Joi from 'joi';
@@ -11,9 +11,14 @@ import databaseConfig from './config/database.config.js';
 import { PilotModule } from './module/pilot/pilot.module.js';
 import { UserModule } from './module/user/user.module.js';
 import { TrackModule } from './module/track/track.module.js';
-import { RaceModule } from './module/race/race.module.js';
 import { AuthModule } from './module/auth/auth.module.js';
+import { LapModule } from './module/lap/lap.module.js';
+import { LoggerMiddleware } from './middleware/logger.middleware.js';
 import { GrandPrixModule } from './module/grand-prix/grand-prix.module.js';
+import { LayoutModule } from './module/layout/layout.module.js';
+import { RaceEventModule } from './module/race-event/race-event.module.js';
+import { ResultModule } from './module/result/result.module.js';
+import { SessionModule } from './module/session/session.module.js';
 import { DataUpdateService } from './module/data-update/data-update.service.js';
 
 @Module({
@@ -26,7 +31,7 @@ import { DataUpdateService } from './module/data-update/data-update.service.js';
         PORT: Joi.number().default(3001),
         JWT_SECRET: Joi.string().required(),
         JWT_EXPIRES_IN: Joi.string().default('7d'),
-        CORS_ORIGIN: Joi.string().uri().default('http://localhost:5173'),
+        CORS_ORIGIN: Joi.string().default('http://localhost:5173'),
       }),
     }),
     MongooseModule.forRootAsync({
@@ -36,10 +41,14 @@ import { DataUpdateService } from './module/data-update/data-update.service.js';
         uri: configService.get<string>('mongo.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, TrackModule, RaceModule, AuthModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    }), PilotModule, UserModule, TrackModule, AuthModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
     ScheduleModule.forRoot()
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }, DataUpdateService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LoggerMiddleware).forRoutes('*')
+  }
+}

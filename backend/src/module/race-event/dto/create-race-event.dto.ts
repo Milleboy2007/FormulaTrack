@@ -1,6 +1,6 @@
-import { ApiProperty, OmitType, PartialType } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDate, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsDate, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min, IsIn } from 'class-validator';
 import { RaceEventType } from '../../../enums/race-event-type.enum.js';
 import { RaceEventCategory } from '../../../enums/race-event-category.enum.js';
 
@@ -13,7 +13,7 @@ export class CreateRaceEventDto {
     @ApiProperty({ description: 'Identifiant de la session', example: 9912 })
     sessionKey: number;
 
-    @IsEnum(RaceEventType)
+    @IsIn([RaceEventType.PIT, RaceEventType.RACE_CONTROL])
     @ApiProperty({ enum: RaceEventType, example: RaceEventType.PIT })
     type: RaceEventType;
 
@@ -36,18 +36,6 @@ export class CreateRaceEventDto {
     @IsOptional() @IsNumber() @Min(0)
     @ApiProperty({ description: "Durée de l'arrêt (secondes)", required: false })
     stopDuration?: number;
-
-    @IsOptional() @IsString() @MaxLength(255)
-    @ApiProperty({ description: 'Clé du pilote dépassé', required: false })
-    overtakenDriverKey?: string;
-
-    @IsOptional() @IsInt() @Min(1)
-    @ApiProperty({ description: 'Nouvelle position après le dépassement', required: false })
-    newPosition?: number;
-
-    @IsOptional() @IsInt() @Min(1)
-    @ApiProperty({ description: 'Numéro du virage', required: false })
-    cornerNumber?: number;
 
     @IsOptional() @IsEnum(RaceEventCategory)
     @ApiProperty({ enum: RaceEventCategory, required: false })
