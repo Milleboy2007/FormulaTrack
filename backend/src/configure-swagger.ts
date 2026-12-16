@@ -19,9 +19,16 @@
       )
       .addTag('Auth', 'Authentification')
       .addTag('Pilot', 'Gestion des pilotes')
-      .addTag('Race', 'Gestion des courses')
+      .addTag('Race-Event', 'Gestion des courses')
       .addTag('Track', 'Gestion des circuits')
-      .addTag('User', 'Gestion des utilisateurs')
+      .addTag('User', 'Gestion des utilisateurs et favoris.')
+      .addTag('Session', 'Gestion des sessions')
+      .addTag('Grand-Prix', 'Gestion des grand-prix')
+      .addTag('Lap', 'Gestion des tours.')
+      .addTag('Layout', 'Gestion des layouts.')
+      .addTag('Sessions - Résultats', 'Gestion des résultats de sessions.')
+      .addTag('Lap', 'Gestion des laps.')
+
       .build();
 
       const documentFactory = () =>

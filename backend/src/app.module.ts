@@ -42,7 +42,8 @@ import { DataUpdateService } from './module/data-update/data-update.service.js';
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
     }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, SessionModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
-    ScheduleModule.forRoot()
+    ScheduleModule.forRoot(),
+    LayoutModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }, DataUpdateService],
