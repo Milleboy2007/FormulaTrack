@@ -13,7 +13,9 @@ from pymongo import MongoClient
 
 def connexion():
     dossier = Path(__file__).resolve().parent
-    for chemin in [dossier / ".env", dossier.parent.parent / ".env", Path(".env")]:
+    chemins = [dossier / ".env", Path("backend/.env"), Path(".env")]
+    chemins.extend(d / ".env" for d in dossier.parents if d.name == "backend")
+    for chemin in chemins:
         if chemin.is_file():
             load_dotenv(chemin)
             break
@@ -45,6 +47,28 @@ def charger(db, session):
     evenements = lire(db, "raceevents", session,["type", "driverKey", "lapNumber", "date", "message", "laneDuration"])
     meteo = lire(db, "weathers", session, ["date", "trackTemperature"])
     positions = lire(db, "positions", session, ["driverKey", "date", "position"])
+
+
+    for table, champ in [(tours, "dateStart"), (evenements, "date"), (meteo, "date"), (positions, "date")]:
+        table[champ] = pd.to_datetime(table[champ], utc=True, errors="coerce")
+    for table, champs in [(tours, ["lapNumber", "lapTime", "stSpeed", "tyreAge"]),
+                          (evenements, ["lapNumber", "laneDuration"]),
+                          (meteo, ["trackTemperature"]), (positions, ["position"])]:
+        for champ in champs:
+            table[champ] = pd.to_numeric(table[champ], errors="coerce")
+
+    cles = ["driverKey", "lapNumber"]
+    tours = tours.dropna(subset=cles).drop_duplicates(cles).copy()
+    tours.loc[tours["lapTime"] <= 0, "lapTime"] = float("nan")
+    tours["fin"] = tours["dateStart"] + pd.to_timedelta(tours["lapTime"], unit="s")
+    arrets = evenements.loc[evenements["type"] == "Pit", cles + ["laneDuration"]]
+    arrets = arrets.dropna(subset=cles).drop_duplicates(cles)
+    tours = tours.merge(arrets, how="left", on=cles, indicator=True)
+    tours["isPitStop"] = tours.pop("_merge").eq("both")
+    controle = evenements[evenements["type"] == "RaceControl"].dropna(subset=["date", "message"]).copy()
+    controle["message"] = controle["message"].str.strip().str.upper()
+    return tours, controle.sort_values("date"), meteo.dropna(), positions.dropna()
+
 
 def tours_propres(tours, controle):
     propres = tours[(tours["isCleanLap"] == True) & ~tours["isPitStop"]]
