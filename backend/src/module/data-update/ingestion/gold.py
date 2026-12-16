@@ -17,9 +17,9 @@ def connexion():
         if chemin.is_file():
             load_dotenv(chemin)
             break
-    uri = os.getenv("MONGODB_URI") or os.getenv("MONGO_URI")
+    uri = os.getenv("MONGO_URI") or os.getenv("MONGODB_URI")
     if not uri:
-        print("Verifier MONGODB_URI dans database/.env")
+        print("Verifier MONGO_URI dans le fichier.env")
         return
     client = MongoClient(uri, serverSelectionTimeoutMS=15000)
     client.admin.command("ping")

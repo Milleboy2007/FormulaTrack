@@ -4,7 +4,6 @@ import {
     ArrayNotEmpty, IsArray, IsEnum, IsInt, IsNumber,
     IsString, IsUrl, Max, MaxLength, Min, ValidateNested,
 } from 'class-validator';
-import { CornerDirection } from '../../../enums/corner-direction.enum.js';
 
 export class CornerDto {
     @IsInt() 
@@ -30,10 +29,6 @@ export class CornerDto {
     @Max(360)
     @ApiProperty({ description: 'Angle du virage (degrés)', example: 94 })
     angle: number;
-
-    @IsEnum(CornerDirection)
-    @ApiProperty({ description: 'Direction du virage', example: CornerDirection.LEFT })
-    direction: CornerDirection;
 }
 
 export class OutlineDto {

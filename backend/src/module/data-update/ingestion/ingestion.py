@@ -2,12 +2,14 @@ import os
 import time
 import requests
 import sys
+from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 from pymongo import MongoClient, UpdateOne
 from cleanup import *
 
 load_dotenv()
 
+DAYS_INTERVAL = 7  # intervale de MaJ pr la db
 PAUSE_INTERVAL = 0.4
 API = "https://api.openf1.org/v1"
 BRONZE_KEYS = {
@@ -30,7 +32,7 @@ SILVER = {
 }
 
 # utilise la db dans l'URI
-client = MongoClient(os.environ["MONGODB_URI"])
+client = MongoClient(os.environ["MONGO_URI"], tz_aware=True)
 db = client.get_default_database()
 
 def getData(endpoint, params=None):
@@ -74,7 +76,7 @@ def putDataInDb(collection, docs, key_fields, insert_only=False): #réutilisable
         for key in key_fields:
             filtre[key] = doc[key] #le filtre sert pour le upsert. Si ça trouve un field qui est dans le filtre dans la db, va update, sinon va create
         update = {"$setOnInsert": doc} if insert_only else {"$set": doc}
-        operations.append(col.UpdateOne(filtre, update, upsert=True)) #ajoute une operation par collone dans la db
+        operations.append(UpdateOne(filtre, update, upsert=True)) #ajoute une operation par collone dans la db
     for i in range(0,len(operations),1000): #max 1000 opérations pr pas spam la db
         col.bulk_write(operations[i:i+1000], ordered=False) #send les 1000 opérations à mongo, pas en ordre donc pas stuck si un foire
         #basically, pour chaque i dans le range de 0-len(opérations) a une intervale de 1000, ajoute les 1000 opérations dans la db
@@ -94,6 +96,18 @@ def saveDriver(data, year):
     r = col.update_one({"driverKey": key, "seasons.year": year}, {"$set": {"seasons.$": season}})
     if r.matched_count == 0:
         col.update_one({"driverKey": key}, {"$push": {"seasons": season}})
+
+def getLastIngestion(year):
+    lastRun = db['ingestion_runs'].find_one({'year': year, 'status': 'success'}, sort=[('startedAt', -1)])
+    if lastRun is None:
+        return None
+    return lastRun['startedAt']
+
+def saveIngestionTime(year, started_at, fails):
+    status = 'success'
+    if fails > 0:
+        status = 'mixed'
+    db['ingestion_runs'].insert_one({'year': year, 'startedAt': started_at, 'status': status, 'failedSessions': fails})
 
 def ingestSession(session):
     session_key = session["session_key"]
@@ -153,7 +167,14 @@ def ingestSession(session):
         putDataInDb(SILVER["session"], [{"sessionKey": session_key, "weather": summary}], ["sessionKey"])
 
 
-def ingestYear(year):
+def ingestYear(year, full=False):
+    started_at = datetime.now(timezone.utc)
+    days_since = None
+    if not full:
+        last_run = getLastIngestion(year)
+        if last_run is not None:
+            days_since = last_run - timedelta(days=DAYS_INTERVAL)
+    
     meetings = getData("meetings", {"year": year})
     putDataInDb("bronze_openf1_meetings", meetings, BRONZE_KEYS["meetings"], insert_only=True)
 
@@ -173,19 +194,36 @@ def ingestYear(year):
         clean_sessions.append(cleanup_session(s))
     putDataInDb(SILVER["session"], clean_sessions, ["sessionKey"])
 
+    fails = 0
     for s in sessions:
         if s.get("is_cancelled"):
+            continue
+        session_start = to_date(s.get("date_start"))
+        session_end = to_date(s.get("date_end"))
+        if session_start is not None and session_start > started_at:
+            continue
+        if days_since is not None and session_end is not None and session_end < days_since:
             continue
         try:
             ingestSession(s)
             print(str(year) + " - session " + str(s["session_key"]) + " OK")
         except Exception as e:  # une session qui plante bloque pas les autres
+            fails+=1
             print(str(year) + " - session " + str(s["session_key"]) + " ÉCHEC : " + str(e))
+        
+    saveIngestionTime(year, started_at, fails)
+    return fails
 
 
 if __name__ == "__main__":
-    years = sys.argv[1:]  # ex : python ingestion.py 2024 2025
+    args = sys.argv[1:]
+    full = "--full" in args
+    years = []
+    for a in args:
+        if a != "":
+            if a.isdecimal():
+                years.append(a)
     if not years:
-        years = ["2025"]
+        years = [str(datetime.now().year)]
     for y in years:
-        ingestYear(int(y))
+        ingestYear(int(y), full)
