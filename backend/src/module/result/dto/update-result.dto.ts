@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/mapped-types';
+import { OmitType, PartialType } from '@nestjs/swagger';
 import { CreateResultDto } from './create-result.dto.js';
 
-export class UpdateResultDto extends PartialType(CreateResultDto) {}
+export class UpdateResultDto extends PartialType(OmitType(CreateResultDto, ['driverKey'] as const)) {}

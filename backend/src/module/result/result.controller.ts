@@ -1,34 +1,36 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe} from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { ResultService } from './result.service.js';
 import { CreateResultDto } from './dto/create-result.dto.js';
 import { UpdateResultDto } from './dto/update-result.dto.js';
 
-@Controller('result')
+@ApiTags('Sessions - Résultats')
+@Controller('sessions/:sessionKey/resultats')
 export class ResultController {
   constructor(private readonly resultService: ResultService) {}
 
   @Post()
-  create(@Body() createResultDto: CreateResultDto) {
-    return this.resultService.create(createResultDto);
+  create(@Param('sessionKey', ParseIntPipe) sessionKey: number, @Body() createResultDto: CreateResultDto) {
+    return this.resultService.create(sessionKey, createResultDto);
   }
 
   @Get()
-  findAll() {
-    return this.resultService.findAll();
+  findAll(@Param('sessionKey', ParseIntPipe) sessionKey: number) {
+    return this.resultService.findAllBySession(sessionKey);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.resultService.findOne(+id);
+  @Get(':driverKey')
+  findOne(@Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey') driverKey: string) {
+    return this.resultService.findOne(sessionKey, driverKey);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateResultDto: UpdateResultDto) {
-    return this.resultService.update(+id, updateResultDto);
+  @Patch(':driverKey')
+  update(@Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey') driverKey: string, @Body() updateResultDto: UpdateResultDto) {
+    return this.resultService.update(sessionKey, driverKey, updateResultDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.resultService.remove(+id);
+  @Delete(':driverKey')
+  remove(@Param('sessionKey', ParseIntPipe) sessionKey: number, @Param('driverKey') driverKey: string) {
+    return this.resultService.remove(sessionKey, driverKey);
   }
 }
