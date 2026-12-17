@@ -191,7 +191,10 @@ def ingestYear(year, full=False):
     putDataInDb("bronze_openf1_sessions", sessions, BRONZE_KEYS["sessions"], insert_only=True)
     clean_sessions = []
     for s in sessions:
-        clean_sessions.append(cleanup_session(s))
+        try:
+            clean_sessions.append(cleanup_session(s))
+        except KeyError as e:
+            print(str(year) + " - session " + str(s.get("session_key")) + " ignorée car champ manquant : " + str(e))
     putDataInDb(SILVER["session"], clean_sessions, ["sessionKey"])
 
     fails = 0

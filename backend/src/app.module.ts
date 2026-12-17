@@ -15,7 +15,6 @@ import { AuthModule } from './module/auth/auth.module.js';
 import { LapModule } from './module/lap/lap.module.js';
 import { LoggerMiddleware } from './middleware/logger.middleware.js';
 import { GrandPrixModule } from './module/grand-prix/grand-prix.module.js';
-import { LayoutModule } from './module/layout/layout.module.js';
 import { RaceEventModule } from './module/race-event/race-event.module.js';
 import { ResultModule } from './module/result/result.module.js';
 import { SessionModule } from './module/session/session.module.js';
