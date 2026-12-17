@@ -57,7 +57,7 @@ export class DataUpdateService {
             };
 
             const ingestion = spawn(python, ['-u', 'ingestion.py'], {
-                cwd: join(process.cwd(), 'ingestion'),
+                cwd: join(process.cwd(), 'src', 'module', 'data-update', 'ingestion'),
             });
 
             ingestion.stdout.on('data', (data) => this.logger.log(`ingestion ${data}`));
