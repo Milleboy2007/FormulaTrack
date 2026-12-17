@@ -116,6 +116,124 @@ export class Q5Stats {
   @Prop({ type: [Q5Pilote], required: true }) pilotes!: Q5Pilote[];
 }
 
+@Schema({ _id: false })
+export class Q6Facteur {
+  @Prop({ required: true }) facteur!: string;
+  @Prop({ required: true }) n!: number;
+
+  @Prop({ type: Number, default: null })
+  r!: number | null;
+}
+
+@Schema({ _id: false })
+export class Q7DetailArret {
+  @Prop({ required: true }) driverKey!: string;
+  @Prop({ required: true }) tour!: number;
+  @Prop({ required: true }) avant!: number;
+  @Prop({ required: true }) apres!: number;
+  @Prop({ required: true }) gain!: number;
+
+  @Prop({ type: Number, default: null })
+  toursRetour!: number | null;
+
+  @Prop({ type: Number, default: null })
+  passageSec!: number | null;
+}
+
+@Schema({ _id: false })
+export class Q7Pilote {
+  @Prop({ required: true }) driverKey!: string;
+  @Prop({ required: true }) pilote!: string;
+  @Prop({ required: true }) compares!: number;
+  @Prop({ required: true }) gains!: number;
+  @Prop({ required: true }) pertes!: number;
+  @Prop({ required: true }) sansChangement!: number;
+
+  @Prop({ type: Number, default: null })
+  gainMoyen!: number | null;
+
+  @Prop({ type: Number, default: null })
+  gainMedian!: number | null;
+}
+
+@Schema({ _id: false })
+export class Q7Stats {
+  @Prop({ required: true }) compares!: number;
+  @Prop({ required: true }) gains!: number;
+  @Prop({ required: true }) pertes!: number;
+  @Prop({ required: true }) sansChangement!: number;
+
+  @Prop({ type: Number, default: null })
+  gainMoyen!: number | null;
+
+  @Prop({ type: Number, default: null })
+  gainMedian!: number | null;
+
+  @Prop({ required: true }) arrets!: number;
+  @Prop({ required: true }) retours!: number;
+
+  @Prop({ type: Number, default: null })
+  retourMedian!: number | null;
+
+  @Prop({ type: Q2Stats, required: true }) dureeEtPerte!: Q2Stats;
+  @Prop({ type: [Q7DetailArret], required: true }) details!: Q7DetailArret[];
+  @Prop({ type: [Q7Pilote], required: true }) pilotes!: Q7Pilote[];
+}
+
+@Schema({ _id: false })
+export class ClassementPilote {
+  @Prop({ required: true }) driverKey!: string;
+  @Prop({ required: true }) pilote!: string;
+  @Prop({ type: [Number], required: true }) positions!: (number | null)[];
+}
+
+@Schema({ _id: false })
+export class ClassementStats {
+  @Prop({ type: [Number], required: true }) tours!: number[];
+  @Prop({ type: [ClassementPilote], required: true }) pilotes!: ClassementPilote[];
+}
+
+@Schema({ _id: false })
+export class SyntheseStats {
+  @Prop({ required: true }) tours!: number;
+
+  @Prop({ type: String, default: null })
+  plusRapide?: string | null;
+
+  @Prop({ type: String, default: null })
+  plusRegulier?: string | null;
+
+  @Prop({ type: Number, default: null })
+  correlationVitesse!: number | null;
+
+  @Prop({ required: true }) periodeRapide!: string;
+
+  @Prop({ type: String, default: null })
+  pneuRapide?: string | null;
+
+  @Prop({ type: Number, default: null })
+  temperatureMediane!: number | null;
+
+  @Prop({ type: Number, default: null })
+  correlationTemperature!: number | null;
+
+  @Prop({ type: String, default: null })
+  facteurPrincipal?: string | null;
+
+  @Prop({ type: Number, default: null })
+  correlationFacteur?: number | null;
+
+  @Prop({ required: true }) compares!: number;
+  @Prop({ required: true }) gains!: number;
+  @Prop({ required: true }) pertes!: number;
+  @Prop({ required: true }) sansChangement!: number;
+
+  @Prop({ type: Number, default: null })
+  gainMoyen!: number | null;
+
+  @Prop({ required: true }) pilotes!: number;
+}
+
 @Schema({ collection: 'gold_courses', strict: false })
 export class GoldCourse {
   @Prop({ type: Number, required: true })
@@ -127,8 +245,8 @@ export class GoldCourse {
   @Prop({ required: true })
   year!: number;
 
-  @Prop({ required: true })
-  circuit!: string;
+  @Prop({ type: String, default: null })
+  circuit!: string | null;
 
   @Prop({ required: true })
   circuitKey!: number;
@@ -151,20 +269,20 @@ export class GoldCourse {
   @Prop({ type: Q5Stats, required: true })
   q5!: Q5Stats;
 
-  @Prop({ type: [Object], default: [] })
-  q6!: Record<string, any>[];
+  @Prop({ type: [Q6Facteur], required: true })
+  q6!: Q6Facteur[];
 
-  @Prop({ type: Object, default: null })
-  matrice!: Record<string, any> | null;
+  @Prop({ type: Object, required: true })
+  matrice!: Record<string, Record<string, number | null>>;
 
-  @Prop({ type: Object, default: null })
-  q7!: Record<string, any> | null;
+  @Prop({ type: Q7Stats, required: true })
+  q7!: Q7Stats;
 
-  @Prop({ type: Object, default: null })
-  classement!: Record<string, any> | null;
+  @Prop({ type: ClassementStats, required: true })
+  classement!: ClassementStats;
 
-  @Prop({ type: Object, default: null })
-  synthese!: Record<string, any> | null;
+  @Prop({ type: SyntheseStats, required: true })
+  synthese!: SyntheseStats;
 
   @Prop({ type: Date, default: null })
   updatedAt!: Date | null;

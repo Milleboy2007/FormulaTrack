@@ -1,6 +1,6 @@
-import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { IsNotEmpty, IsNumber, IsString, Max, MaxLength, Min } from "class-validator";
-import { HydratedDocument } from "mongoose";
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { IsNotEmpty, IsNumber, IsString, Max, MaxLength, Min } from 'class-validator';
+import { HydratedDocument } from 'mongoose';
 
 export type DriverSeasonDocument = HydratedDocument<DriverSeason>;
 

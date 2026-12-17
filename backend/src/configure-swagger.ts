@@ -5,7 +5,7 @@
       const config = new DocumentBuilder()
       .setTitle('FormulaTrack Api')
       .setDescription(
-        "API REST pour l'application de FormulaTrack.",
+        'API REST pour l\'application de FormulaTrack.',
       )
       .setVersion('1.0.0')
       .addBearerAuth(
@@ -19,9 +19,16 @@
       )
       .addTag('Auth', 'Authentification')
       .addTag('Pilot', 'Gestion des pilotes')
-      .addTag('Race', 'Gestion des courses')
+      .addTag('Race-Event', 'Gestion des courses')
       .addTag('Track', 'Gestion des circuits')
-      .addTag('User', 'Gestion des utilisateurs')
+      .addTag('User', 'Gestion des utilisateurs et favoris.')
+      .addTag('Session', 'Gestion des sessions')
+      .addTag('Grand-Prix', 'Gestion des grand-prix')
+      .addTag('Lap', 'Gestion des tours.')
+      .addTag('Sessions - Résultats', 'Gestion des résultats de sessions.')
+      .addTag('User-Lap', 'Gestion des laps des users.')
+      .addTag('Data Update', 'Gestion du Data Update')
+
       .build();
 
       const documentFactory = () =>

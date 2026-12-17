@@ -42,7 +42,7 @@ export class Result extends Document {
   @Prop({ type: Number }) // secondes
   gapToLeader?: number;
 
-  @Prop({ type: Number }) // le N de "+N LAP(S)", absent si 0
+  @Prop({ type: Number }) // le N de '+N LAP(S)', absent si 0
   lapsBehind?: number;
 
   @Prop({ type: Number }) // optional, peut être mis plus tard
