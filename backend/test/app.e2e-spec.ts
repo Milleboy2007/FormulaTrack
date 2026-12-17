@@ -29,7 +29,7 @@ describe('Versionnement de l’API (e2e)', () => {
       .expect('Hello World!');
   });
 
-  it.each(['/api/v1/pilotes', '/api/v1/circuits', '/api/v1/courses'])(
+  it.each(['/api/v1/pilotes', '/api/v1/circuits', '/api/v1/grand-prix'])(
     'GET %s répond 200',
     (url) => request(app.getHttpServer()).get(url).expect(200),
   );
