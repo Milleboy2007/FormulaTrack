@@ -60,23 +60,22 @@ jobs:
           CORS_ORIGIN: http://localhost:5173
           PORT: 3001
 
-      # À décommenter quand les tests unitaires et E2E serons fait
-      # - name: Exécuter les tests unitaires et la couverture
-      #   run: npm run test:cov
+      - name: Exécuter les tests unitaires et la couverture
+        run: npm run test:cov
 
-      # - name: Afficher le rapport de couverture dans GitHub
-      #   if: always()
-      #   uses: davelosert/vitest-coverage-report-action@v2
-      #   with:
-      #     vite-config-path: backend/vitest.config.ts
-      #     json-summary-path: backend/coverage/coverage-summary.json
-      #     json-final-path: backend/coverage/coverage-final.json
+      - name: Afficher le rapport de couverture dans GitHub
+        if: always()
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          vite-config-path: backend/vitest.config.ts
+          json-summary-path: backend/coverage/coverage-summary.json
+          json-final-path: backend/coverage/coverage-final.json
 
-      # - name: Exécuter les tests E2E (intégration et sécurité)
-      #   run: npm run test:e2e
-      #   env:
-      #     NODE_ENV: test
-      #     MONGO_URI: mongodb://localhost:27017/formulatrack_test
-      #     JWT_SECRET: ci_test_secret_key_for_github_actions
-      #     JWT_EXPIRES_IN: 1h
-      #     CORS_ORIGIN: http://localhost:5173
+      - name: Exécuter les tests E2E (intégration et sécurité)
+        run: npm run test:e2e
+        env:
+          NODE_ENV: test
+          MONGO_URI: mongodb://localhost:27017/formulatrack_test
+          JWT_SECRET: ci_test_secret_key_for_github_actions
+          JWT_EXPIRES_IN: 1h
+          CORS_ORIGIN: http://localhost:5173
