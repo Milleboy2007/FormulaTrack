@@ -20,6 +20,7 @@ import { SessionModule } from './module/session/session.module.js';
 import { DataUpdateModule } from './module/data-update/data-update.module.js';
 import { UserLapModule } from './module/user-lap/user-lap.module.js';
 import { ProblemDetailsFilter } from './common/http.filter.js';
+import { PositionModule } from './module/position/position.module.js';
 
 @Module({
   imports: [
@@ -41,7 +42,7 @@ import { ProblemDetailsFilter } from './common/http.filter.js';
         uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, DataUpdateModule, SessionModule, UserLapModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, DataUpdateModule, SessionModule, UserLapModule, PositionModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_FILTER, useClass: ProblemDetailsFilter }],
