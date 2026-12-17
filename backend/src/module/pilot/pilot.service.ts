@@ -7,17 +7,18 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreatePilotDto } from './dto/create-pilot.dto.js';
 import { UpdatePilotDto } from './dto/update-pilot.dto.js';
-import { Pilot } from './schemas/pilot.schema.js';
+import { Driver } from './schemas/driver.schema.js';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 
 @Injectable()
 export class PilotService {
   constructor(
-    @InjectModel(Pilot.name) private readonly pilotModel: Model<Pilot>,
+    @InjectModel(Driver.name) private readonly driverModel: Model<Driver>,
   ) {}
 
   async create(createPilotDto: CreatePilotDto) {
     try {
-      return await this.pilotModel.create(createPilotDto);
+      return await this.driverModel.create(createPilotDto);
     } catch (error: any) {
       if (error?.code === 11000) {
         throw new ConflictException('Ce pilote existe déjà');
@@ -26,27 +27,32 @@ export class PilotService {
     }
   }
 
-  async findAll() {
-    return await this.pilotModel.find().exec();
+  async findAll({page = 1, limit = 40}: PaginationQueryDto) {
+    const [ data, total ] = await Promise.all([
+      this.driverModel.find().skip((page - 1) * limit).limit(limit).exec(),
+      this.driverModel.countDocuments().exec()
+    ])
+
+    return {data, total, page, limit};
   }
 
   async findOne(driverKey: string) {
-    const pilot = await this.pilotModel.findOne({ driverKey }).exec();
+    const driver = await this.driverModel.findOne({ driverKey }).exec();
 
-    if (!pilot) {
+    if (!driver) {
       throw new NotFoundException('Le pilote est introuvable');
     }
 
-    return pilot;
+    return driver;
   }
 
   async update(driverKey: string, updatePilotDto: UpdatePilotDto) {
-    const pilot = await this.findOne(driverKey);
+    const driver = await this.findOne(driverKey);
 
-    Object.assign(pilot, updatePilotDto);
+    Object.assign(driver, updatePilotDto);
 
     try {
-      return await pilot.save();
+      return await driver.save();
     } catch (error: any) {
       if (error?.code === 11000) {
         throw new ConflictException('Ce pilote existe déjà');
@@ -57,6 +63,6 @@ export class PilotService {
 
   async remove(driverKey: string) {
     await this.findOne(driverKey);
-    await this.pilotModel.deleteOne({ driverKey }).exec();
+    await this.driverModel.deleteOne({ driverKey }).exec();
   }
 }
