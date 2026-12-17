@@ -7,6 +7,7 @@ import { Lap } from '../lap/schemas/lap.schema.js';
 import { Session } from '../session/schemas/session.schema.js';
 import { CreateUserLapDto } from './dto/create-user-lap.dto.js';
 import { CompareUserLapQueryDto } from './dto/compare-user-lap-query.dto.js';
+import { UserLapQueryDto } from './dto/user-lap-query.dto.js';
 
 @Injectable()
 export class UserLapService {
@@ -26,11 +27,9 @@ export class UserLapService {
 
     if (finalLapTime === undefined || finalLapTime <= 0) throw new BadRequestException('Vous devez fournir soit lapTime, soit les 3 temps de secteurs.');
 
-    const userObjectId = new Types.ObjectId(userId);
-
     // Vérifier s'il s'agit d'un nouveau record personnel sur ce circuit
     const currentBest = await this.userLapModel.findOne({
-        userId: userObjectId,
+        userId,
         circuitKey: dto.circuitKey,
         isPersonalBest: true
       }).exec();
@@ -39,13 +38,13 @@ export class UserLapService {
 
     if (isNewRecord && currentBest) {
       await this.userLapModel.updateMany(
-          { userId: userObjectId, circuitKey: dto.circuitKey },
+          { userId, circuitKey: dto.circuitKey },
           { $set: { isPersonalBest: false } }
         ).exec();
     }
 
     return this.userLapModel.create({
-      userId: userObjectId,
+      userId,
       circuitKey: dto.circuitKey,
       lapTime: finalLapTime,
       sectors: dto.sectors,
@@ -55,15 +54,20 @@ export class UserLapService {
     });
   }
 
-  async findMyHistory(userId: string, circuitKey?: number) {
-    const filter: Record<string, any> = {userId: new Types.ObjectId(userId)};
+  async findMyHistory(userId: string, {page=1, limit=10, circuitKey}: UserLapQueryDto) {
+    const filter: Record<string, any> = {userId};
     if (circuitKey !== undefined) filter.circuitKey = circuitKey;
 
-    return this.userLapModel.find(filter).sort({ createdAt: -1 }).exec();
+    const [data, total] = await Promise.all([
+        this.userLapModel.find(filter).sort({ createdAt: -1 }).skip((page-1)*limit).limit(limit).exec(),
+        this.userLapModel.countDocuments(filter).exec()
+    ])
+
+    return {data, total, page, limit};
   }
 
   async findMyBestByCircuit(userId: string, circuitKey: number) {
-    const bestLap = await this.userLapModel.findOne({userId: new Types.ObjectId(userId),circuitKey}).sort({ lapTime: 1 }).exec();
+    const bestLap = await this.userLapModel.findOne({userId,circuitKey}).sort({ lapTime: 1 }).exec();
 
     if (!bestLap) throw new NotFoundException(`Aucun chrono enregistré pour votre compte sur le circuit #${circuitKey}`);
 
@@ -73,14 +77,13 @@ export class UserLapService {
   async remove(userId: string, lapId: string) {
     if (!Types.ObjectId.isValid(lapId)) throw new BadRequestException('Identifiant de tour invalide');
 
-    const userObjectId = new Types.ObjectId(userId);
-    const deleted = await this.userLapModel.findOneAndDelete({ _id: lapId, userId: userObjectId }).exec();
+    const deleted = await this.userLapModel.findOneAndDelete({ _id: lapId, userId }).exec();
 
     if (!deleted) throw new NotFoundException('Chrono utilisateur introuvable');
 
     // Si on a supprimé le record personnel, promouvoir le prochain meilleur tour
     if (deleted.isPersonalBest) {
-      const nextBest = await this.userLapModel.findOne({ userId: userObjectId, circuitKey: deleted.circuitKey }).sort({ lapTime: 1 }).exec();
+      const nextBest = await this.userLapModel.findOne({ userId, circuitKey: deleted.circuitKey }).sort({ lapTime: 1 }).exec();
 
       if (nextBest) {
         nextBest.isPersonalBest = true;

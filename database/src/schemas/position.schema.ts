@@ -20,4 +20,4 @@ export class Position extends Document {
 }
 
 export const PositionSchema = SchemaFactory.createForClass(Position);
-PositionSchema.index({ sessionKey: 1, driverKey: 1, date: 1 });
+PositionSchema.index({ sessionKey: 1, driverKey: 1, date: 1 }, { unique: true });

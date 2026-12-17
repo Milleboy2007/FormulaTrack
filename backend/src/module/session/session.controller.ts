@@ -1,16 +1,23 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe} from '@nestjs/common';
-import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe, UseGuards} from '@nestjs/common';
+import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { SessionService } from './session.service.js';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
 import { RaceEventType } from '../../enums/race-event-type.enum.js';
 import { GoldCourseResponseDto } from './dto/gold-course-response.dto.js';
+import { SessionQueryDto } from './dto/session-query.dto.js';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
+import { AdminGuard } from '../../guard/admin.guard.js';
+import { AuthGuard } from '../../guard/auth.guard.js';
 
+@ApiBearerAuth()
 @ApiTags('Sessions')
+@UseGuards(AuthGuard)
 @Controller({path: 'sessions', version: '1'})
 export class SessionController {
   constructor(private readonly sessionService: SessionService) {}
 
+  @UseGuards(AdminGuard)
   @Post()
   create(@Body() createSessionDto: CreateSessionDto) {
     return this.sessionService.create(createSessionDto);
@@ -19,8 +26,8 @@ export class SessionController {
   @Get()
   @ApiQuery({ name: 'circuitKey', required: false, type: Number })
   @ApiQuery({ name: 'type', required: false, type: String })
-  findAll( @Query('circuitKey') circuitKey?: string, @Query('type') type?: string) {
-    return this.sessionService.findAll( circuitKey ? Number(circuitKey) : undefined, type);
+  findAll( @Query() query: SessionQueryDto) {
+    return this.sessionService.findAll(query);
   }
 
   @Get(':sessionKey/gold')
@@ -36,11 +43,13 @@ export class SessionController {
     return this.sessionService.findOne(sessionKey);
   }
 
+  @UseGuards(AdminGuard)
   @Patch(':sessionKey')
   update( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Body() updateSessionDto: UpdateSessionDto) {
     return this.sessionService.update(sessionKey, updateSessionDto);
   }
 
+  @UseGuards(AdminGuard)
   @Delete(':sessionKey')
   remove(@Param('sessionKey', ParseIntPipe) sessionKey: number) {
     return this.sessionService.remove(sessionKey);
@@ -48,8 +57,8 @@ export class SessionController {
 
   @Get(':sessionKey/tours')
   @ApiQuery({ name: 'driverKey', required: false, type: String })
-  getSessionLaps( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('driverKey') driverKey?: string) {
-    return this.sessionService.getSessionLap(sessionKey, driverKey);
+  getSessionLaps( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('driverKey') driverKey?: string, @Query() pagination?: PaginationQueryDto) {
+    return this.sessionService.getSessionLap(sessionKey, driverKey, pagination?.page, pagination?.limit);
   }
 
   @Get(':sessionKey/tours/:driverKey/:lapNumber')
@@ -60,8 +69,8 @@ export class SessionController {
   @Get(':sessionKey/evenements')
   @ApiQuery({ name: 'type', required: false, enum: RaceEventType})
   @ApiQuery({ name: 'driverKey', required: false, type: String })
-  getRaceEvents( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('type') type?: RaceEventType, @Query('driverKey') driverKey?: string) {
-    return this.sessionService.getRaceEvent(sessionKey, type, driverKey);
+  getRaceEvents( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Query('type') type?: RaceEventType, @Query('driverKey') driverKey?: string, @Query() pagination?: PaginationQueryDto) {
+    return this.sessionService.getRaceEvent(sessionKey, type, driverKey, pagination?.page, pagination?.limit);
   }
 
   @Get(':sessionKey/resume')
