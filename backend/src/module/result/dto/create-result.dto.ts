@@ -1,92 +1,162 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { ArrayMaxSize, IsArray, IsBoolean, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min} from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class CreateResultDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @ApiProperty({ description: 'Identifiant du meeting (auto-rempli depuis Session si absent)', example: 1255, required: false})
+  @ApiPropertyOptional({
+    description: 'Identifiant du meeting (auto-rempli depuis Session si absent)',
+    example: 1255,
+  })
   meetingKey?: number;
 
   @IsNotEmpty()
   @IsString()
   @MaxLength(255)
-  @ApiProperty({ description: 'Clé du pilote', example: 'charles-leclerc' })
+  @ApiProperty({
+    description: 'Clé du pilote',
+    maxLength: 255,
+    example: 'charles-leclerc',
+  })
   driverKey: string;
 
   @IsNotEmpty()
   @IsString()
   @MaxLength(255)
-  @ApiProperty({ description: 'Écurie du pilote lors de la session', example: 'Ferrari' })
+  @ApiProperty({
+    description: 'Écurie du pilote lors de la session',
+    maxLength: 255,
+    example: 'Ferrari',
+  })
   teamName: string;
 
   @IsOptional()
   @IsInt()
   @Min(1)
-  @ApiProperty({ description: 'Position finale', example: 3, required: false })
+  @ApiPropertyOptional({
+    description: 'Position finale',
+    minimum: 1,
+    example: 3,
+  })
   position?: number;
 
   @IsOptional()
   @IsInt()
   @Min(1)
-  @ApiProperty({ description: 'Position de départ', example: 2, required: false })
+  @ApiPropertyOptional({
+    description: 'Position de départ',
+    minimum: 1,
+    example: 2,
+  })
   startPosition?: number;
 
   @IsOptional()
   @IsBoolean()
-  @ApiProperty({ description: 'Abandon (DNF)', example: false, default: false, required: false })
+  @ApiPropertyOptional({
+    description: 'Abandon (DNF)',
+    example: false,
+    default: false,
+  })
   dnf?: boolean;
 
   @IsOptional()
   @IsBoolean()
-  @ApiProperty({ description: 'Non partant (DNS)', example: false, default: false, required: false })
+  @ApiPropertyOptional({
+    description: 'Non partant (DNS)',
+    example: false,
+    default: false,
+  })
   dns?: boolean;
 
   @IsOptional()
   @IsBoolean()
-  @ApiProperty({ description: 'Disqualifié (DSQ)', example: false, default: false, required: false })
+  @ApiPropertyOptional({
+    description: 'Disqualifié (DSQ)',
+    example: false,
+    default: false,
+  })
   dsq?: boolean;
 
   @IsOptional()
   @IsInt()
   @Min(0)
-  @ApiProperty({ description: 'Nombre de tours complétés', required: false })
+  @ApiPropertyOptional({
+    description: 'Nombre de tours complétés',
+    minimum: 0,
+    example: 58,
+  })
   numberOfLaps?: number;
 
   @IsOptional()
   @IsNumber()
   @Min(0)
-  @ApiProperty({ description: 'Durée totale (secondes)', required: false })
+  @ApiPropertyOptional({
+    description: 'Durée totale (secondes)',
+    minimum: 0,
+    example: 5412.345,
+  })
   durationSeconds?: number;
 
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(3)
   @IsNumber({}, { each: true })
-  @ApiProperty({ description: 'Temps Q1/Q2/Q3 (secondes)', type: [Number], required: false })
+  @ApiPropertyOptional({
+    description: 'Temps Q1/Q2/Q3 (secondes)',
+    type: [Number],
+    example: [78.12, 77.65, 77.21],
+  })
   qualifyingTimes?: number[];
 
   @IsOptional()
   @IsNumber()
   @Min(0)
-  @ApiProperty({ description: 'Écart avec le leader (secondes)', required: false })
+  @ApiPropertyOptional({
+    description: 'Écart avec le leader (secondes)',
+    minimum: 0,
+    example: 8.412,
+  })
   gapToLeader?: number;
 
   @IsOptional()
   @IsInt()
   @Min(0)
-  @ApiProperty({ description: 'Tours de retard', required: false })
+  @ApiPropertyOptional({
+    description: 'Tours de retard',
+    minimum: 0,
+    example: 0,
+  })
   lapsBehind?: number;
 
   @IsOptional()
   @IsNumber()
   @Min(0)
-  @ApiProperty({ description: 'Points obtenus', required: false })
+  @ApiPropertyOptional({
+    description: 'Points obtenus',
+    minimum: 0,
+    example: 15,
+  })
   points?: number;
 
   @IsOptional()
   @IsNumber()
   @Min(0)
-  @ApiProperty({ description: 'Meilleur tour (secondes)', required: false })
+  @ApiPropertyOptional({
+    description: 'Meilleur tour (secondes)',
+    minimum: 0,
+    example: 79.842,
+  })
   fastestLapTime?: number;
 }

@@ -33,7 +33,7 @@ export class AuthService {
 
     async signup(data: SignupDto){
         const email = await this.userService.findByEmail(data.email);
-        if(email) throw new BadRequestException("L'email existe déjà")
+        if(email) throw new BadRequestException('L\'email existe déjà')
 
         const passHash = await bcrypt.hash(data.password, 10);
         
