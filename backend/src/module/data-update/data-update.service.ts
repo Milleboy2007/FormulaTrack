@@ -17,7 +17,7 @@ export class DataUpdateService {
     private lastRun: IngestionRun | null = null;
 
     // tt les lundi 8h00 (secondes, minutes, heures, jour du mois, mois, jour de la semaine)
-    @Cron('0 0 8 * * 1', { name: 'ingestion', timeZone: 'America/Toronto' })
+    @Cron('0 0 8 * * 1', { name: 'data-update-ingestion', timeZone: 'America/Toronto' })
     async handleCron() {
         if (this.running) {
             this.logger.warn('Ingestion déjà en cours, exécution planifiée ignorée');
