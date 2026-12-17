@@ -4,6 +4,7 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 import { User } from './schemas/user.schema.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 
 @Injectable()
 export class UserService {
@@ -21,12 +22,13 @@ export class UserService {
     }
   }
 
-  async findAll() {
-    const allUser = await this.userModel.find();
+  async findAll({ page=1, limit=10}: PaginationQueryDto) {
+    const [data, total] = await Promise.all([
+      this.userModel.find().skip((page - 1) * limit).limit(limit).exec(),
+      this.userModel.countDocuments().exec()
+    ])
 
-    if (allUser.length == 0) throw new NotFoundException("Aucun utilisateur trouver");
-
-    return allUser;
+    return {data, total, page, limit};
   }
 
   async findOne(id: string): Promise<User> {

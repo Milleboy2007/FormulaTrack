@@ -7,6 +7,7 @@ import { Lap } from '../lap/schemas/lap.schema.js';
 import { Session } from '../session/schemas/session.schema.js';
 import { CreateUserLapDto } from './dto/create-user-lap.dto.js';
 import { CompareUserLapQueryDto } from './dto/compare-user-lap-query.dto.js';
+import { UserLapQueryDto } from './dto/user-lap-query.dto.js';
 
 @Injectable()
 export class UserLapService {
@@ -53,11 +54,16 @@ export class UserLapService {
     });
   }
 
-  async findMyHistory(userId: string, circuitKey?: number) {
+  async findMyHistory(userId: string, {page=1, limit=10, circuitKey}: UserLapQueryDto) {
     const filter: Record<string, any> = {userId};
     if (circuitKey !== undefined) filter.circuitKey = circuitKey;
 
-    return this.userLapModel.find(filter).sort({ createdAt: -1 }).exec();
+    const [data, total] = await Promise.all([
+        this.userLapModel.find(filter).sort({ createdAt: -1 }).skip((page-1)*limit).limit(limit).exec(),
+        this.userLapModel.countDocuments(filter).exec()
+    ])
+
+    return {data, total, page, limit};
   }
 
   async findMyBestByCircuit(userId: string, circuitKey: number) {

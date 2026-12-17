@@ -3,7 +3,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PilotService } from './pilot.service.js';
-import { Pilot } from './schemas/pilot.schema.js';
+import { Driver } from './schemas/driver.schema.js';
 import type { CreatePilotDto } from './dto/create-pilot.dto.js';
 import type { UpdatePilotDto } from './dto/update-pilot.dto.js';
 
@@ -25,7 +25,7 @@ describe('PilotService', () => {
     vi.resetAllMocks();
 
     const moduleRef = await Test.createTestingModule({
-      providers: [PilotService, { provide: getModelToken(Pilot.name), useValue: model }],
+      providers: [PilotService, { provide: getModelToken(Driver.name), useValue: model }],
     }).compile();
 
     service = moduleRef.get(PilotService);
@@ -58,13 +58,13 @@ describe('PilotService', () => {
     it('retourne la liste des pilotes', async () => {
       model.find.mockReturnValue(withExec([{ driverKey: 'a' }, { driverKey: 'b' }]));
 
-      await expect(service.findAll()).resolves.toHaveLength(2);
+      await expect(service.findAll({page: 1, limit: 10})).resolves.toHaveLength(2);
     });
 
     it('retourne une liste vide quand il n’y a aucun pilote', async () => {
       model.find.mockReturnValue(withExec([]));
 
-      await expect(service.findAll()).resolves.toEqual([]);
+      await expect(service.findAll({page: 1, limit: 10})).resolves.toEqual([]);
     });
   });
 

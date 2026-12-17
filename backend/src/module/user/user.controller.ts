@@ -1,4 +1,4 @@
-import {Body,Controller,Delete,Get,HttpCode,HttpStatus,Param,Patch,Post,UseGuards} from '@nestjs/common';
+import {Body,Controller,Delete,Get,HttpCode,HttpStatus,Param,Patch,Post,Query,UseGuards} from '@nestjs/common';
 import {ApiBadRequestResponse,ApiBearerAuth,ApiBody,ApiConflictResponse,ApiCreatedResponse,ApiForbiddenResponse,ApiNoContentResponse,ApiNotFoundResponse,ApiOkResponse,ApiOperation,ApiParam,ApiTags,ApiUnauthorizedResponse} from '@nestjs/swagger';
 import { UserService } from './user.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -6,6 +6,7 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 import { AdminGuard } from '../../guard/admin.guard.js';
 import { AuthGuard } from '../../guard/auth.guard.js';
 import { CurrentUser } from './decorators/current-user.dto.js';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
@@ -58,8 +59,8 @@ export class UserController {
   @ApiForbiddenResponse({ description: 'Rôle insuffisant' })
   @UseGuards(AdminGuard)
   @Get()
-  findAll() {
-    return this.userService.findAll();
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.userService.findAll(query);
   }
 
   @ApiOperation({ summary: 'Récupérer un utilisateur par ID', description: 'Retourne l\'utilisateur associé à l\'identifiant fourni'})

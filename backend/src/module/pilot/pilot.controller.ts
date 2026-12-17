@@ -1,11 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { PilotService } from './pilot.service.js';
 import { CreatePilotDto } from './dto/create-pilot.dto.js';
 import { UpdatePilotDto } from './dto/update-pilot.dto.js';
 import { ApiBearerAuth, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiParam, ApiUnauthorizedResponse } from '@nestjs/swagger';
-import { Pilot } from './schemas/pilot.schema.js';
+import { Driver } from './schemas/driver.schema.js';
 import { AuthGuard } from '../../guard/auth.guard.js';
 import { AdminGuard } from '../../guard/admin.guard.js';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 
 @Controller({ path: 'pilotes', version: '1' })
 export class PilotController {
@@ -17,7 +18,7 @@ export class PilotController {
   })
   @ApiCreatedResponse({
     description: 'Création d\'un pilote avec succès',
-    type: Pilot,
+    type: Driver,
     headers: {
       Location: {
         description: 'URI de la nouvelle ressource',
@@ -44,11 +45,11 @@ export class PilotController {
   })
   @ApiOkResponse({
     description: 'Liste les pilotes avec succès',
-    type: [Pilot],
+    type: [Driver],
   })
   @Get()
-  findAll() {
-    return this.pilotService.findAll();
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.pilotService.findAll(query);
   }
 
   @ApiOperation({
@@ -57,13 +58,13 @@ export class PilotController {
   })
   @ApiOkResponse({
     description: 'Liste d\'un pilote associé à l\'id avec succès',
-    type: Pilot,
+    type: Driver,
   })
   @Get(':id')
   @ApiParam({
     name: 'id',
     description: 'Identifiant du pilote',
-    example: '6501b2c3d4e5f6a7b8c9d0e1',
+    example: 'charles-leclerc',
   })
   findOne(@Param('id') id: string) {
     return this.pilotService.findOne(id);
@@ -75,7 +76,7 @@ export class PilotController {
   })
   @ApiOkResponse({
     description: 'Modifiction des informations du pilote associé à l\'id avec succès',
-    type: Pilot,
+    type: Driver,
   })
   @ApiBearerAuth()
   @ApiUnauthorizedResponse({
@@ -86,7 +87,7 @@ export class PilotController {
   @ApiParam({
     name: 'id',
     description: 'Identifiant du pilote',
-    example: '6501b2c3d4e5f6a7b8c9d0e1',
+    example: 'charles-leclerc',
   })
   update(@Param('id') id: string, @Body() updatePilotDto: UpdatePilotDto) {
     return this.pilotService.update(id, updatePilotDto);
@@ -111,7 +112,7 @@ export class PilotController {
   @ApiParam({
     name: 'id',
     description: 'Identifiant du pilote',
-    example: '6501b2c3d4e5f6a7b8c9d0e1',
+    example: 'charles-leclerc',
   })
   remove(@Param('id') id: string) {
     return this.pilotService.remove(id);
