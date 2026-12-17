@@ -5,6 +5,8 @@ import { CreateUserLapDto } from './dto/create-user-lap.dto.js';
 import { CompareUserLapQueryDto } from './dto/compare-user-lap-query.dto.js';
 import { AuthGuard } from '../../guard/auth.guard.js';
 import { CurrentUser } from '../user/decorators/current-user.dto.js';
+import { query } from 'winston';
+import { UserLapQueryDto } from './dto/user-lap-query.dto.js';
 
 @ApiTags('User Laps & Comparaison')
 @ApiBearerAuth()
@@ -22,8 +24,8 @@ export class UserLapController {
   @ApiOperation({summary: "Consulter l'historique de mes temps enregistrés"})
   @ApiQuery({ name: 'circuitKey', required: false, type: Number })
   @Get('me')
-  findMyHistory(@CurrentUser('sub') userId: string,@Query('circuitKey') circuitKey?: string) {
-    return this.userLapService.findMyHistory( userId, circuitKey ? Number(circuitKey) : undefined);
+  findMyHistory(@CurrentUser('sub') userId: string, @Query() query: UserLapQueryDto) {
+    return this.userLapService.findMyHistory( userId, query);
   }
 
   @ApiOperation({summary: 'Obtenir mon meilleur temps personnel sur un circuit'})
