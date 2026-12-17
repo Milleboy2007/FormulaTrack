@@ -9,8 +9,8 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-} from '@nestjs/common';
-import {
+  UseGuards} from '@nestjs/common';
+import { 
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -26,9 +26,14 @@ import {
 import { ResultService } from './result.service.js';
 import { CreateResultDto } from './dto/create-result.dto.js';
 import { UpdateResultDto } from './dto/update-result.dto.js';
+import { AdminGuard } from '../../guard/admin.guard.js';
+import { AuthGuard } from '../../guard/auth.guard.js';
 
+@ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
 @ApiTags('Sessions - Résultats')
-@Controller({ path: 'sessions/:sessionKey/resultats', version: '1' })
+@UseGuards(AuthGuard)
+@Controller({path: 'sessions/:sessionKey/resultats', version: '1'})
 export class ResultController {
   constructor(private readonly resultService: ResultService) {}
 
@@ -44,6 +49,8 @@ export class ResultController {
   })
   @ApiCreatedResponse({ description: 'Résultat de session créé avec succès.' })
   @ApiBadRequestResponse({ description: 'Données ou identifiant invalides' })
+  @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
+  @UseGuards(AdminGuard)
   @Post()
   create(
     @Param('sessionKey', ParseIntPipe) sessionKey: number,
@@ -97,6 +104,7 @@ export class ResultController {
     return this.resultService.findOne(sessionKey, driverKey);
   }
 
+  @UseGuards(AdminGuard)
   @ApiParam({
     name: 'sessionKey',
     type: Number,
@@ -115,6 +123,7 @@ export class ResultController {
   })
   @ApiOkResponse({ description: 'Résultat modifié avec succès.' })
   @ApiBadRequestResponse({ description: 'Données ou paramètres invalides' })
+  @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
   @ApiNotFoundResponse({ description: 'Résultat introuvable' })
   @Patch(':driverKey')
   update(
@@ -125,6 +134,7 @@ export class ResultController {
     return this.resultService.update(sessionKey, driverKey, updateResultDto);
   }
 
+  
   @ApiParam({
     name: 'sessionKey',
     type: Number,
@@ -143,8 +153,10 @@ export class ResultController {
   })
   @ApiNoContentResponse({ description: 'Résultat supprimé avec succès.' })
   @ApiBadRequestResponse({ description: 'Paramètres invalides' })
+  @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
   @ApiNotFoundResponse({ description: 'Résultat introuvable' })
   @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(AdminGuard)
   @Delete(':driverKey')
   remove(
     @Param('sessionKey', ParseIntPipe) sessionKey: number,
