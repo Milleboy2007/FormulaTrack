@@ -247,4 +247,4 @@ Le client appelle l’API OpenF1 directement pour remplir les menus de favoris (
 
 Équipe : Aicha-Rym Souane, Nathan Lussier, Mikhael François, Dalia Amina Laifa, Ellyn Saint-Firmin.
 
-Données : [OpenF1](https://openf1.org) et [MultiViewer](https://multiviewer.app). Projet réalisé pour Sarah Boumahrez, cours 420-514.
+Données : [OpenF1](https://openf1.org) et [MultiViewer](https://multiviewer.app).
