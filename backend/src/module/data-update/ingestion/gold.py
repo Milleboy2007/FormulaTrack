@@ -13,7 +13,9 @@ from pymongo import MongoClient
 
 def connexion():
     dossier = Path(__file__).resolve().parent
-    for chemin in [dossier / ".env", dossier.parent.parent / ".env", Path(".env")]:
+    chemins = [dossier / ".env", Path("backend/.env"), Path(".env")]
+    chemins.extend(d / ".env" for d in dossier.parents if d.name == "backend")
+    for chemin in chemins:
         if chemin.is_file():
             load_dotenv(chemin)
             break
@@ -34,39 +36,38 @@ def courses_disponibles(db, session=None):
 
 
 def lire(db, collection, session, champs):
-    colonnes = champs.split()
-    lignes = db[collection].find({"sessionKey": session}, colonnes)
-    return pd.DataFrame(lignes, columns=colonnes)
+    donnees = db[collection].find({"sessionKey": session}, champs)
+    return pd.DataFrame(donnees, columns=champs)
 
 
 def charger(db, session):
     cles = ["driverKey", "lapNumber"]
-    champs = "driverKey lapNumber dateStart lapTime isCleanLap stSpeed tyreCompound tyreAge"
+    champs = ["driverKey", "lapNumber", "dateStart", "lapTime","isCleanLap", "stSpeed", "tyreCompound", "tyreAge"]
     tours = lire(db, "laps", session, champs)
-    evenements = lire(db, "raceevents", session, "type driverKey lapNumber date message laneDuration")
-    meteo = lire(db, "weathers", session, "date trackTemperature")
-    positions = lire(db, "positions", session, "driverKey date position")
+    evenements = lire(db, "raceevents", session,["type", "driverKey", "lapNumber", "date", "message", "laneDuration"])
+    meteo = lire(db, "weathers", session, ["date", "trackTemperature"])
+    positions = lire(db, "positions", session, ["driverKey", "date", "position"])
 
-    for table in [evenements, meteo, positions]:
-        table["date"] = pd.to_datetime(table["date"], utc=True, errors="coerce")
-    for champ in ["lapNumber", "lapTime", "stSpeed", "tyreAge"]:
-        tours[champ] = pd.to_numeric(tours[champ], errors="coerce")
+
+    for table, champ in [(tours, "dateStart"), (evenements, "date"), (meteo, "date"), (positions, "date")]:
+        table[champ] = pd.to_datetime(table[champ], utc=True, errors="coerce")
+    for table, champs in [(tours, ["lapNumber", "lapTime", "stSpeed", "tyreAge"]),
+                          (evenements, ["lapNumber", "laneDuration"]),
+                          (meteo, ["trackTemperature"]), (positions, ["position"])]:
+        for champ in champs:
+            table[champ] = pd.to_numeric(table[champ], errors="coerce")
+
+    cles = ["driverKey", "lapNumber"]
     tours = tours.dropna(subset=cles).drop_duplicates(cles).copy()
     tours.loc[tours["lapTime"] <= 0, "lapTime"] = float("nan")
-    tours.loc[tours["stSpeed"] <= 0, "stSpeed"] = float("nan")
-    tours["dateStart"] = pd.to_datetime(tours["dateStart"], utc=True, errors="coerce")
     tours["fin"] = tours["dateStart"] + pd.to_timedelta(tours["lapTime"], unit="s")
-    meteo["trackTemperature"] = pd.to_numeric(meteo["trackTemperature"], errors="coerce")
-    positions["position"] = pd.to_numeric(positions["position"], errors="coerce")
-    evenements["lapNumber"] = pd.to_numeric(evenements["lapNumber"], errors="coerce")
-    evenements["laneDuration"] = pd.to_numeric(evenements["laneDuration"], errors="coerce")
-
-    # Les tours avec arret servent a la question 7
-    pit = evenements[evenements["type"] == "Pit"].dropna(subset=cles).drop_duplicates(cles)
-    tours = tours.merge(pit[cles + ["laneDuration", "type"]], on=cles, how="left")
-    tours["isPitStop"] = tours["type"].isin(["Pit"])
-    controle = evenements[evenements["type"] == "RaceControl"].dropna(subset=["date"])
-    return tours, controle.sort_values("date"), meteo, positions
+    arrets = evenements.loc[evenements["type"] == "Pit", cles + ["laneDuration"]]
+    arrets = arrets.dropna(subset=cles).drop_duplicates(cles)
+    tours = tours.merge(arrets, how="left", on=cles, indicator=True)
+    tours["isPitStop"] = tours.pop("_merge").eq("both")
+    controle = evenements[evenements["type"] == "RaceControl"].dropna(subset=["date", "message"]).copy()
+    controle["message"] = controle["message"].str.strip().str.upper()
+    return tours, controle.sort_values("date"), meteo.dropna(), positions.dropna()
 
 
 def tours_propres(tours, controle):
@@ -82,7 +83,6 @@ def tours_propres(tours, controle):
             debut = None
     if debut is not None:
         propres = propres[propres["fin"] <= debut]
-
     q1 = propres["lapTime"].quantile(0.25)
     q3 = propres["lapTime"].quantile(0.75)
     iqr = q3 - q1

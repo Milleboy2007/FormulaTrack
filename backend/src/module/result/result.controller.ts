@@ -5,7 +5,7 @@ import { CreateResultDto } from './dto/create-result.dto.js';
 import { UpdateResultDto } from './dto/update-result.dto.js';
 
 @ApiTags('Sessions - Résultats')
-@Controller('sessions/:sessionKey/resultats')
+@Controller({path: 'sessions/:sessionKey/resultats', version: '1'})
 export class ResultController {
   constructor(private readonly resultService: ResultService) {}
 

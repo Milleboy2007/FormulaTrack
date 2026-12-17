@@ -1,7 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Matches, Min } from 'class-validator';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 
-export class LapQueryDto {
+export class LapQueryDto extends PaginationQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)

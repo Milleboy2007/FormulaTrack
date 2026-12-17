@@ -8,5 +8,6 @@ import { Lap, LapSchema } from './schemas/lap.schema.js';
   imports: [MongooseModule.forFeature([{ name: Lap.name, schema: LapSchema }])],
   controllers: [LapController],
   providers: [LapService],
+  exports: [LapService]
 })
 export class LapModule {}

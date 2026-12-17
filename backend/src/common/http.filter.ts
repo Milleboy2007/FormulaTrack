@@ -1,45 +1,36 @@
-import {
-  ExceptionFilter,
-  Catch,
-  ArgumentsHost,
-  HttpException,
-  HttpStatus,
-  Logger,
-} from '@nestjs/common';
-import { Response } from 'express';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { ProblemDetailsDto } from './problems-details.dto.js';
 
-@Catch(HttpException)
+@Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
   private readonly logger = new Logger(ProblemDetailsFilter.name);
 
-  catch(exception: HttpException, host: ArgumentsHost) {
+  catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest();
-    const status = exception.getStatus();
-    const exceptionResponse = exception.getResponse();
+    const request = ctx.getRequest<Request>();
 
-    this.logger.error(
-      `[ERROR] Status ${status} | Method: ${request.method} | Path: ${request.url} | Message: ${exception.message}`,
-      exception.stack,
-    );
+    const isHttp = exception instanceof HttpException;
+    const status = isHttp ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+    const body = isHttp ? exception.getResponse() : undefined;
+    const message = typeof body === 'string' ? body : (body as { message?: string | string[] } | undefined)?.message;
 
-    const problemDetails: ProblemDetailsDto = {
+    const problem: ProblemDetailsDto = {
       type: 'about:blank',
-      title: HttpStatus[status] || 'Error',
+      title: HttpStatus[status] ?? 'Error',
       status,
-      detail:
-        typeof exceptionResponse === 'string'
-          ? exceptionResponse
-          : (exceptionResponse as any).message || 'An error occurred',
+      detail: Array.isArray(message) ? 'Les données envoyées sont invalides' : (message ?? 'Erreur interne du serveur'),
       instance: request.url,
-      errors: (exceptionResponse as any).errors || undefined,
+      errors: Array.isArray(message) ? message : undefined,
     };
 
-    response
-      .status(status)
-      .header('Content-Type', 'application/problem+json')
-      .json(problemDetails);
+    if (status >= 500) {
+      this.logger.error(`${request.method} ${request.url} -> ${status}`, exception instanceof Error ? exception.stack : String(exception));
+    } else {
+      this.logger.warn(`${request.method} ${request.url} -> ${status} : ${problem.detail}`);
+    }
+
+    response.status(status).header('Content-Type', 'application/problem+json').json(problem);
   }
 }

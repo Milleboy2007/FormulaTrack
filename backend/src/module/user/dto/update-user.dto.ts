@@ -19,5 +19,6 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
       })
       @IsArray()
       @IsNumber({}, { each: true })
+      @IsOptional()
       favoriteCircuitKeys?: number[];
 }
