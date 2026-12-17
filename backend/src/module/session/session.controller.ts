@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe} from '@nestjs/common';
-import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe, UseGuards} from '@nestjs/common';
+import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { SessionService } from './session.service.js';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
@@ -7,12 +7,17 @@ import { RaceEventType } from '../../enums/race-event-type.enum.js';
 import { GoldCourseResponseDto } from './dto/gold-course-response.dto.js';
 import { SessionQueryDto } from './dto/session-query.dto.js';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
+import { AdminGuard } from '../../guard/admin.guard.js';
+import { AuthGuard } from '../../guard/auth.guard.js';
 
+@ApiBearerAuth()
 @ApiTags('Sessions')
+@UseGuards(AuthGuard)
 @Controller({path: 'sessions', version: '1'})
 export class SessionController {
   constructor(private readonly sessionService: SessionService) {}
 
+  @UseGuards(AdminGuard)
   @Post()
   create(@Body() createSessionDto: CreateSessionDto) {
     return this.sessionService.create(createSessionDto);
@@ -38,11 +43,13 @@ export class SessionController {
     return this.sessionService.findOne(sessionKey);
   }
 
+  @UseGuards(AdminGuard)
   @Patch(':sessionKey')
   update( @Param('sessionKey', ParseIntPipe) sessionKey: number, @Body() updateSessionDto: UpdateSessionDto) {
     return this.sessionService.update(sessionKey, updateSessionDto);
   }
 
+  @UseGuards(AdminGuard)
   @Delete(':sessionKey')
   remove(@Param('sessionKey', ParseIntPipe) sessionKey: number) {
     return this.sessionService.remove(sessionKey);
