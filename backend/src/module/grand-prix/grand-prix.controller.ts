@@ -47,7 +47,7 @@ export class GrandPrixController {
     description: 'Identifiant du Grand-Prix',
     example: 1254,
   })
-  @ApiOperation({ summary: 'Modifier un grand-prix', description: 'Met à jour un Grand Prix existant (admin)' })
+  @ApiOperation({ summary: 'Modifier un grand-prix', description: 'Met à jour un Grand Prix existant' })
   @ApiOkResponse({ description: 'Grand-Prix mis à jour avec succès' })
   @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
   @ApiBadRequestResponse({ description: 'Données ou identifiant invalides' })
@@ -68,7 +68,7 @@ export class GrandPrixController {
   })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Supprimer un grand-prix',
-    description: 'Supprimer un Grand-Prix existant (admin)' })
+    description: 'Supprimer un Grand-Prix existant' })
   @ApiOkResponse({ description: 'Grand-Prix supprimé avec succès' })
   @ApiBadRequestResponse({ description: 'Identifiant invalide' })
   @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
