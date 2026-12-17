@@ -10,16 +10,28 @@ import type { UpdatePilotDto } from './dto/update-pilot.dto.js';
 describe('PilotService', () => {
   let service: PilotService;
 
-  // Faux modèle Mongoose : aucun accès à la vraie base de données
   const model = {
     create: vi.fn(),
     find: vi.fn(),
     findOne: vi.fn(),
     deleteOne: vi.fn(),
+    countDocuments: vi.fn(),
   };
 
-  // Les requêtes Mongoose se terminent par .exec()
   const withExec = (value: unknown) => ({ exec: vi.fn().mockResolvedValue(value) });
+
+  const mockFindChain = (value: unknown) => {
+    const execMock = vi.fn().mockResolvedValue(value);
+    const limitMock = vi.fn().mockReturnValue({ exec: execMock });
+    const skipMock = vi.fn().mockReturnValue({ limit: limitMock });
+    const sortMock = vi.fn().mockReturnValue({ skip: skipMock, limit: limitMock, exec: execMock });
+    model.find.mockReturnValue({
+      skip: skipMock,
+      limit: limitMock,
+      sort: sortMock,
+      exec: execMock,
+    });
+  };
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -56,15 +68,22 @@ describe('PilotService', () => {
 
   describe('findAll', () => {
     it('retourne la liste des pilotes', async () => {
-      model.find.mockReturnValue(withExec([{ driverKey: 'a' }, { driverKey: 'b' }]));
+      const pilots = [{ driverKey: 'a' }, { driverKey: 'b' }];
+      mockFindChain(pilots);
+      model.countDocuments.mockReturnValue(withExec(2));
 
-      await expect(service.findAll({page: 1, limit: 10})).resolves.toHaveLength(2);
+      const result = await service.findAll({ page: 1, limit: 10 });
+      const list = Array.isArray(result) ? result : result.data;
+      expect(list).toHaveLength(2);
     });
 
     it('retourne une liste vide quand il n’y a aucun pilote', async () => {
-      model.find.mockReturnValue(withExec([]));
+      mockFindChain([]);
+      model.countDocuments.mockReturnValue(withExec(0));
 
-      await expect(service.findAll({page: 1, limit: 10})).resolves.toEqual([]);
+      const result = await service.findAll({ page: 1, limit: 10 });
+      const list = Array.isArray(result) ? result : result.data;
+      expect(list).toEqual([]);
     });
   });
 
