@@ -3,8 +3,8 @@ import { Document, Types } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class UserLap extends Document {
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
-  userId: Types.ObjectId;
+  @Prop({ type: String, ref: 'User', required: true })
+  userId: string;
 
   @Prop({ type: Number, required: true })
   circuitKey: number;
