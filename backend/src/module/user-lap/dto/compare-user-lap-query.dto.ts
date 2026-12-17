@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Min } from 'class-validator';
 
@@ -7,11 +7,20 @@ export class CompareUserLapQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(2023)
-  @ApiProperty({ description: 'Filtrer les chronos F1 par année', example: 2025, required: false})
+  @ApiPropertyOptional({
+    description: 'Filtrer les chronos F1 par année',
+    type: Number,
+    minimum: 2023,
+    example: 2025,
+  })
   year?: number;
 
   @IsOptional()
   @IsString()
-  @ApiProperty({ description: 'Comparer avec un pilote F1 spécifique (ex: VER, LEC, HAM)', example: 'VER', required: false})
+  @ApiPropertyOptional({
+    description: 'Comparer avec un pilote F1 spécifique (ex. VER, LEC, HAM)',
+    type: String,
+    example: 'VER',
+  })
   driverKey?: string;
 }
