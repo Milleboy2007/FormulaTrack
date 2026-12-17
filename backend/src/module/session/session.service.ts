@@ -10,6 +10,7 @@ import { GoldCourseResponseDto } from './dto/gold-course-response.dto.js';
 import { LapService } from '../lap/lap.service.js';
 import { RaceEventService } from '../race-event/race-event.service.js';
 import { Result } from '../result/entities/result.schema.js';
+import { SessionQueryDto } from './dto/session-query.dto.js';
 
 @Injectable()
 export class SessionService {
@@ -30,12 +31,17 @@ export class SessionService {
     }
   }
 
-  async findAll(circuitKey?: number, type?: string) {
+  async findAll({page=1, limit=10, circuitKey, type}: SessionQueryDto) {
     const filter: Record<string, any> = {};
     if (circuitKey !== undefined) filter.circuitKey = circuitKey;
     if (type) filter.sessionType = type;
 
-    return this.sessionModel.find(filter).sort({ startDateTime: 1 }).exec();
+    const [data, total] = await Promise.all([
+      this.sessionModel.find(filter).sort({ startDateTime: 1 }).skip((page-1)*limit).limit(limit).exec(),
+      this.sessionModel.countDocuments(filter).exec()
+    ])
+
+    return {data, total, page, limit};
   }
 
   async findOne(sessionKey: number) {
@@ -74,9 +80,9 @@ export class SessionService {
     return gold;
   }
 
-  async getSessionLap(sessionKey: number, driverKey?: string) {
+  async getSessionLap(sessionKey: number, driverKey?: string, page=1, limit=10) {
     await this.findOne(sessionKey);
-    return this.lapService.findBySession(sessionKey, driverKey);
+    return this.lapService.findAll({page, limit, sessionKey, driverKey});
   }
 
   async getOneLap(sessionKey: number, driverKey: string, lapNumber: number) {
@@ -84,9 +90,9 @@ export class SessionService {
     return this.lapService.findOneBySessionDriverLap(sessionKey, driverKey, lapNumber);
   }
 
-  async getRaceEvent( sessionKey: number, type?: RaceEventType, driverKey?: string) {
+  async getRaceEvent( sessionKey: number, type?: RaceEventType, driverKey?: string, page=1, limit=50) {
     await this.findOne(sessionKey);
-    return this.raceEventService.findAll({page: 1, limit: 500, sessionKey, type, driverKey});
+    return this.raceEventService.findAll({page, limit, sessionKey, type, driverKey});
   }
 
   async getRaceSummary(sessionKey: number) {
