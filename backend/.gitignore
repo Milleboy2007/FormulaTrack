@@ -52,3 +52,5 @@ coverage/
 # Temp directory
 .temp/
 .tmp/
+
+__pycache__
