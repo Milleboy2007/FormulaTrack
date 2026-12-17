@@ -2,6 +2,8 @@ import os
 import time
 import requests
 import sys
+from pathlib import Path
+import subprocess
 from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 from pymongo import MongoClient, UpdateOne
@@ -9,7 +11,7 @@ from cleanup import *
 
 load_dotenv()
 
-DAYS_INTERVAL = 7  # intervale de MaJ pr la db
+DAYS_INTERVAL = 7  # marge de MaJ pr la db
 PAUSE_INTERVAL = 0.4
 API = "https://api.openf1.org/v1"
 BRONZE_KEYS = {
@@ -173,7 +175,7 @@ def ingestYear(year, full=False):
     if not full:
         last_run = getLastIngestion(year)
         if last_run is not None:
-            days_since = last_run - timedelta(days=DAYS_INTERVAL)
+            days_since = last_run - timedelta(days=DAYS_INTERVAL) # 7 jours AVANT le dernier update au cas ou ils corrigent des trucs par rapport à une course
     
     meetings = getData("meetings", {"year": year})
     putDataInDb("bronze_openf1_meetings", meetings, BRONZE_KEYS["meetings"], insert_only=True)
@@ -213,7 +215,8 @@ def ingestYear(year, full=False):
         except Exception as e:  # une session qui plante bloque pas les autres
             fails+=1
             print(str(year) + " - session " + str(s["session_key"]) + " ÉCHEC : " + str(e))
-        
+            
+    subprocess.run([sys.executable, str(Path(__file__).with_name("gold.py")), "--save"], check=True)
     saveIngestionTime(year, started_at, fails)
     return fails
 

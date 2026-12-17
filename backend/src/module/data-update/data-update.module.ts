@@ -1,7 +1,11 @@
 import { Module } from '@nestjs/common';
 import { DataUpdateService } from './data-update.service.js';
+import { DataUpdateController } from './data-update.controller.js';
+import { ScheduleModule } from '@nestjs/schedule' 
 
 @Module({
-  providers: [DataUpdateService]
+  imports: [ScheduleModule.forRoot()],
+  controllers: [DataUpdateController],
+  providers: [DataUpdateService],
 })
 export class DataUpdateModule {}

@@ -4,7 +4,6 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import Joi from 'joi';
-import { ScheduleModule } from '@nestjs/schedule'
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import databaseConfig from './config/database.config.js';
@@ -19,6 +18,7 @@ import { RaceEventModule } from './module/race-event/race-event.module.js';
 import { ResultModule } from './module/result/result.module.js';
 import { SessionModule } from './module/session/session.module.js';
 import { DataUpdateService } from './module/data-update/data-update.service.js';
+import { DataUpdateModule } from './module/data-update/data-update.module.js';
 
 @Module({
   imports: [
@@ -40,8 +40,7 @@ import { DataUpdateService } from './module/data-update/data-update.service.js';
         uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, SessionModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
-    ScheduleModule.forRoot()
+    }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, DataUpdateModule, SessionModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }, DataUpdateService],

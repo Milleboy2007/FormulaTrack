@@ -68,7 +68,7 @@ export class DataUpdateService {
             });
             ingestion.on('close', (code) => {
                 this.logger.log(`ingestion terminée. code: ${code}`); 
-                finish(0);
+                finish(code);
             });
         });
     }
