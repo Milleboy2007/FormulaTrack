@@ -1,5 +1,5 @@
-import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { DriverSeason, DriverSeasonSchema } from "./driver-season.schema.js";
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { DriverSeason, DriverSeasonSchema } from './driver-season.schema.js';
 import { Document } from 'mongoose';
 
 @Schema({ timestamps: true })

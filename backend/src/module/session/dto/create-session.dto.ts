@@ -20,7 +20,7 @@ export class WeatherSummaryDto {
   @IsOptional()
   @IsNumber()
   @ApiPropertyOptional({
-    description: "Température moyenne de l'air (°C)",
+    description: 'Température moyenne de l\'air (°C)',
     example: 21.4,
   })
   airTempAvg?: number;

@@ -5,7 +5,7 @@
       const config = new DocumentBuilder()
       .setTitle('FormulaTrack Api')
       .setDescription(
-        "API REST pour l'application de FormulaTrack.",
+        'API REST pour l\'application de FormulaTrack.',
       )
       .setVersion('1.0.0')
       .addBearerAuth(
