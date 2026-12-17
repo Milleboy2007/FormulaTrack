@@ -34,7 +34,7 @@ export class PilotController {
   @ApiForbiddenResponse({
     description: 'Rôle insuffisant',
   })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Post()
   create(@Body() createPilotDto: CreatePilotDto) {
     return this.pilotService.create(createPilotDto);
@@ -91,7 +91,7 @@ export class PilotController {
   @ApiForbiddenResponse({
     description: 'Rôle insuffisant',
   })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Patch(':id')
   update(@Param('id') id: string, @Body() updatePilotDto: UpdatePilotDto) {
     return this.pilotService.update(id, updatePilotDto);
@@ -116,7 +116,7 @@ export class PilotController {
   @ApiForbiddenResponse({
     description: 'Rôle insuffisant',
   })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.pilotService.remove(id);

@@ -18,7 +18,7 @@ export class LapController {
   @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
   @ApiBadRequestResponse({ description: 'Données ou identifiant invalides' })
   @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Post()
   create(@Body() createLapDto: CreateLapDto) {
     return this.lapService.create(createLapDto);
@@ -63,7 +63,7 @@ export class LapController {
   @ApiBadRequestResponse({ description: 'Données ou identifiant invalides' })
   @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
   @ApiNotFoundResponse({ description: 'Tour introuvable' })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Patch(':id')
   update(@Param('id', ParseObjectIdPipe) id: string, @Body() updateLapDto: UpdateLapDto) {
     return this.lapService.update(id, updateLapDto);
@@ -81,7 +81,7 @@ export class LapController {
   @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
   @ApiBadRequestResponse({ description: 'Données ou identifiant invalides' })
   @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
   remove(@Param('id', ParseObjectIdPipe) id: string) {

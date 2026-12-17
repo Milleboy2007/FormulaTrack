@@ -34,7 +34,7 @@ export class GrandPrixController {
   @ApiUnauthorizedResponse({ description: 'Identifiants invalides' })
   @ApiBadRequestResponse({ description: 'Données invalides' })
   @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Post()
   create(@Body() createGrandPrixDto: CreateGrandPrixDto) {
     return this.grandPrixService.create(createGrandPrixDto);
@@ -53,7 +53,7 @@ export class GrandPrixController {
   @ApiBadRequestResponse({ description: 'Données ou identifiant invalides' })
   @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
   @ApiNotFoundResponse({ description: 'Grand-Prix introuvable' })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Patch(':meetingKey')
   update(@Param('meetingKey', ParseIntPipe) meetingKey: number, @Body() updateGrandPrixDto: UpdateGrandPrixDto) {
     return this.grandPrixService.update(meetingKey, updateGrandPrixDto);
@@ -73,7 +73,7 @@ export class GrandPrixController {
   @ApiBadRequestResponse({ description: 'Identifiant invalide' })
   @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
   @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Delete(':meetingKey')
   remove(@Param('meetingKey', ParseIntPipe) meetingKey: number) {
     return this.grandPrixService.remove(meetingKey);

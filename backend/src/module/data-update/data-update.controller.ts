@@ -23,7 +23,7 @@ import { AuthGuard } from '../../guard/auth.guard.js';
 @ApiBearerAuth()
 @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
 @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
-@UseGuards(AuthGuard, AdminGuard)
+@UseGuards(AdminGuard)
 @Controller({ path: 'data-update', version: '1' })
 export class DataUpdateController {
   constructor(private readonly dataUpdateService: DataUpdateService) {}

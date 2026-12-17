@@ -53,7 +53,7 @@ export class RaceEventController {
   @ApiUnauthorizedResponse({ description: 'Identifiants invalides' })
   @ApiBadRequestResponse({ description: 'Données invalides' })
   @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Post()
   create(@Body() createRaceEventDto: CreateRaceEventDto) {
     return this.raceEventService.create(createRaceEventDto);
@@ -72,7 +72,7 @@ export class RaceEventController {
   @ApiBadRequestResponse({ description: 'Données invalides' })
   @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
   @ApiNotFoundResponse({ description: 'Course introuvable' })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @Patch(':eventKey')
   update(
     @Param('eventKey') eventKey: string,
@@ -93,7 +93,7 @@ export class RaceEventController {
   @ApiUnauthorizedResponse({ description: 'Identifiants invalides' })
   @ApiBadRequestResponse({ description: 'Données invalides' })
   @ApiForbiddenResponse({ description: 'Accès réservé aux administrateurs' })
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':eventKey')
   remove(@Param('eventKey') eventKey: string) {
