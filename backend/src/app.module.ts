@@ -17,7 +17,6 @@ import { GrandPrixModule } from './module/grand-prix/grand-prix.module.js';
 import { RaceEventModule } from './module/race-event/race-event.module.js';
 import { ResultModule } from './module/result/result.module.js';
 import { SessionModule } from './module/session/session.module.js';
-import { DataUpdateService } from './module/data-update/data-update.service.js';
 import { DataUpdateModule } from './module/data-update/data-update.module.js';
 import { UserLapModule } from './module/user-lap/user-lap.module.js';
 import { ProblemDetailsFilter } from './common/http.filter.js';
@@ -42,10 +41,10 @@ import { ProblemDetailsFilter } from './common/http.filter.js';
         uri: configService.get<string>('database.uri'),
         autoIndex: process.env.NODE_ENV !== 'production',
       }),
-    }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, DataUpdateModule, SessionModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    }), PilotModule, UserModule, LapModule, TrackModule, AuthModule, GrandPrixModule, RaceEventModule, ResultModule, DataUpdateModule, SessionModule, UserLapModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
-  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_FILTER, useClass: ProblemDetailsFilter }, DataUpdateService],
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_FILTER, useClass: ProblemDetailsFilter }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

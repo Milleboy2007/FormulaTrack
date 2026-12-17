@@ -7,5 +7,6 @@ import { ScheduleModule } from '@nestjs/schedule'
   imports: [ScheduleModule.forRoot()],
   controllers: [DataUpdateController],
   providers: [DataUpdateService],
+  exports: [DataUpdateService]
 })
 export class DataUpdateModule {}
