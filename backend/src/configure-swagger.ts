@@ -27,6 +27,7 @@
       .addTag('Lap', 'Gestion des tours.')
       .addTag('Sessions - Résultats', 'Gestion des résultats de sessions.')
       .addTag('User-Lap', 'Gestion des laps des users.')
+      .addTag('Data Update', 'Gestion du Data Update')
 
       .build();
 
