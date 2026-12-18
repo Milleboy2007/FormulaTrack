@@ -12,7 +12,7 @@ export class GrandPrix extends Document {
   @Prop({ type: String, required: true })
   name: string;
 
-  @Prop({ type: String, requires: false })
+  @Prop({ type: String, required: false })
   officialName?: string;
 
   @Prop({ type: Number, required: true })
