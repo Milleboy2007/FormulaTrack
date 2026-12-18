@@ -18,15 +18,15 @@
         'bearer',
       )
       .addTag('Auth', 'Authentification')
-      .addTag('Pilot', 'Gestion des pilotes')
-      .addTag('Race-Event', 'Gestion des courses')
-      .addTag('Track', 'Gestion des circuits')
+      .addTag('Pilotes', 'Gestion des pilotes')
+      .addTag('Race-Events', 'Gestion des courses')
+      .addTag('Circuits', 'Gestion des circuits')
       .addTag('User', 'Gestion des utilisateurs et favoris.')
-      .addTag('Session', 'Gestion des sessions')
+      .addTag('Sessions', 'Gestion des sessions')
       .addTag('Grand-Prix', 'Gestion des grand-prix')
       .addTag('Lap', 'Gestion des tours.')
       .addTag('Sessions - Résultats', 'Gestion des résultats de sessions.')
-      .addTag('User-Lap', 'Gestion des laps des users.')
+      .addTag('User Laps', 'Gestion des laps des users.')
       .addTag('Data Update', 'Gestion du Data Update')
 
       .build();

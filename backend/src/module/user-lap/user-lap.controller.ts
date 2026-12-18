@@ -31,7 +31,7 @@ import { UserLapQueryDto } from './dto/user-lap-query.dto.js';
 import { AuthGuard } from '../../guard/auth.guard.js';
 import { CurrentUser } from '../user/decorators/current-user.dto.js';
 
-@ApiTags('User Laps & Comparaison')
+@ApiTags('User Laps')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Token manquant ou invalide' })
 @UseGuards(AuthGuard)

@@ -16,9 +16,9 @@ import { CreateRaceEventDto } from './dto/create-race-event.dto.js';
 import { UpdateRaceEventDto } from './dto/update-race-event.dto.js';
 import { RaceEventService } from './race-event.service.js';
 import { RaceEventQueryDto } from './dto/race-event-query.dto.js';
-import { AuthGuard } from '../../guard/auth.guard.js';
-import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
+@ApiTags('Race-Events')
 @Controller({ path: 'race-events', version: '1' })
 export class RaceEventController {
   constructor(private readonly raceEventService: RaceEventService) {}
